@@ -1,0 +1,133 @@
+@import 'tailwindcss';
+
+@source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
+@source '../../storage/framework/views/*.php';
+@source '../../config/*.php';
+@source '../../app/**/*.php';
+
+/*
+ * LIConnect design tokens — mirrored from the Figma "00 · Design System" page.
+ */
+@theme {
+    --font-sans: 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
+        'Segoe UI Symbol', 'Noto Color Emoji';
+
+    /* Brand */
+    --color-primary: #2347c5;
+    --color-primary-soft: #eaf0ff;
+    --color-primary-light: #6b99ff;
+    --color-accent: #0e9f9a;
+    --color-accent-soft: #ddf6f4;
+
+    /* Sidebar / dark surfaces */
+    --color-sidebar: #0f1b3d;
+    --color-sidebar-active: #1e2d5c;
+    --color-sidebar-fg: #aeb8d6;
+
+    /* Text */
+    --color-fg: #0f172a;
+    --color-fg-secondary: #5b6478;
+    --color-fg-muted: #8a93a6;
+
+    /* Backgrounds */
+    --color-canvas: #f4f6fb;
+    --color-surface: #ffffff;
+    --color-subtle: #f1f4f9;
+
+    /* Borders */
+    --color-line: #e3e8f1;
+    --color-line-strong: #cbd3e1;
+
+    /* Status */
+    --color-success: #15803d;
+    --color-success-soft: #dcfce7;
+    --color-warning: #b45309;
+    --color-warning-soft: #fef3c7;
+    --color-danger: #b91c1c;
+    --color-danger-soft: #fee2e2;
+    --color-info: #1d4ed8;
+    --color-info-soft: #dbeafe;
+    --color-neutral: #475569;
+    --color-neutral-soft: #eef1f6;
+
+    /* Radius */
+    --radius-md: 10px;
+    --radius-lg: 14px;
+    --radius-xl: 18px;
+    --radius-2xl: 24px;
+
+    /* Typography scale */
+    --text-display: 30px;
+    --text-display--line-height: 38px;
+    --text-h1: 24px;
+    --text-h1--line-height: 32px;
+    --text-h2: 18px;
+    --text-h2--line-height: 26px;
+    --text-h3: 15px;
+    --text-h3--line-height: 22px;
+    --text-body: 14px;
+    --text-body--line-height: 22px;
+    --text-small: 12.5px;
+    --text-small--line-height: 18px;
+    --text-caption: 11px;
+    --text-caption--line-height: 16px;
+    --text-caption--letter-spacing: 0.04em;
+
+    /* Elevation */
+    --shadow-card: 0 12px 32px 0 rgb(15 23 61 / 0.08);
+}
+
+@layer base {
+    body {
+        @apply bg-canvas font-sans text-body text-fg antialiased;
+    }
+
+    /*
+     * Date fields use the design's leading calendar icon, so stretch the native
+     * picker indicator invisibly over the whole input: clicking anywhere still
+     * opens the browser's date picker, without a second icon on the right.
+     */
+    input:is([type='date'], [type='datetime-local']) {
+        position: relative;
+    }
+
+    input:is([type='date'], [type='datetime-local'])::-webkit-calendar-picker-indicator {
+        position: absolute;
+        inset: 0;
+        width: auto;
+        height: auto;
+        cursor: pointer;
+        opacity: 0;
+    }
+}
+
+/*
+ * Figma icons ship with a fixed stroke colour; let them inherit `currentColor`
+ * so a single SVG file can be tinted anywhere via text-* utilities.
+ */
+@layer components {
+    .icon {
+        width: 1.5rem;
+        height: 1.5rem;
+    }
+
+    .icon [stroke] {
+        stroke: currentColor;
+    }
+
+    .data-table {
+        @apply w-full border-separate border-spacing-0 text-left;
+    }
+
+    .data-table th {
+        @apply border-b border-line bg-subtle px-3.5 py-2.5 text-caption font-semibold text-fg-secondary uppercase;
+    }
+
+    .data-table td {
+        @apply border-b border-line bg-surface px-3.5 py-3 align-middle text-body text-fg;
+    }
+
+    .data-table tbody tr:last-child td {
+        @apply border-b-0;
+    }
+}
