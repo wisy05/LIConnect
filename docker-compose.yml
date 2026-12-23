@@ -1,0 +1,114 @@
+# LIConnect local databases: one container per service database.
+# The Laravel app itself runs outside Docker (Laragon / php artisan serve).
+#
+#   docker compose up -d     start
+#   docker compose ps        check that all four are "healthy"
+#   docker compose stop      stop, data is kept
+#
+# WARNING: "docker compose down -v" deletes all the data.
+#
+# Passwords and ports come from .env. Ports are only open to this computer.
+
+name: liconnect
+
+services:
+  # Identity & Access Service
+  mysql:
+    image: mysql:8.4
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: ${DB_IDENTITY_DATABASE:-liconnect_identity}
+      MYSQL_USER: ${DB_IDENTITY_USERNAME:-liconnect}
+      MYSQL_PASSWORD: ${DB_IDENTITY_PASSWORD:?Set DB_IDENTITY_PASSWORD in .env}
+      MYSQL_RANDOM_ROOT_PASSWORD: "yes"
+    ports:
+      - "127.0.0.1:${DB_IDENTITY_PORT:-3307}:3306"
+    volumes:
+      - identity-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", 'MYSQL_PWD="$$MYSQL_PASSWORD" mysql -h 127.0.0.1 -u "$$MYSQL_USER" "$$MYSQL_DATABASE" -e "SELECT 1"']
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 60s
+
+  # Company & Recruitment Service
+  pgsql:
+    image: postgres:16
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${DB_COMPANY_DATABASE:-liconnect_company}
+      POSTGRES_USER: ${DB_COMPANY_USERNAME:-liconnect}
+      POSTGRES_PASSWORD: ${DB_COMPANY_PASSWORD:?Set DB_COMPANY_PASSWORD in .env}
+    ports:
+      - "127.0.0.1:${DB_COMPANY_PORT:-5432}:5432"
+    volumes:
+      - company-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", 'pg_isready -h 127.0.0.1 -U "$$POSTGRES_USER" -d "$$POSTGRES_DB"']
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+
+  # Placement & Monitoring Service
+  mssql:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    restart: unless-stopped
+    environment:
+      ACCEPT_EULA: "Y"
+      MSSQL_PID: Developer
+      MSSQL_MEMORY_LIMIT_MB: "2048"
+      MSSQL_SA_PASSWORD: ${DB_PLACEMENT_PASSWORD:?Set DB_PLACEMENT_PASSWORD in .env}
+    ports:
+      - "127.0.0.1:${DB_PLACEMENT_PORT:-14330}:1433"
+    volumes:
+      - placement-data:/var/opt/mssql
+    healthcheck:
+      test: ["CMD-SHELL", 'SQLCMDPASSWORD="$$MSSQL_SA_PASSWORD" /opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -C -b -Q "SELECT 1"']
+      interval: 10s
+      timeout: 5s
+      retries: 15
+      start_period: 60s
+
+  # SQL Server has no "create this database" setting, so this container creates
+  # it once the server is ready and then exits. "Exited (0)" is expected.
+  mssql-init:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    restart: "no"
+    depends_on:
+      mssql:
+        condition: service_healthy
+    environment:
+      SQLCMDPASSWORD: ${DB_PLACEMENT_PASSWORD:?Set DB_PLACEMENT_PASSWORD in .env}
+      PLACEMENT_DATABASE: ${DB_PLACEMENT_DATABASE:-liconnect_placement}
+    entrypoint: ["/bin/bash", "-c"]
+    command:
+      - >-
+        /opt/mssql-tools18/bin/sqlcmd -S mssql -U sa -C -b
+        -Q "IF DB_ID('$$PLACEMENT_DATABASE') IS NULL CREATE DATABASE [$$PLACEMENT_DATABASE]"
+
+  # Supervision, Claims & Notification Service
+  pgsql-linux:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${DB_OPERATIONS_DATABASE:-liconnect_operations}
+      POSTGRES_USER: ${DB_OPERATIONS_USERNAME:-liconnect}
+      POSTGRES_PASSWORD: ${DB_OPERATIONS_PASSWORD:?Set DB_OPERATIONS_PASSWORD in .env}
+    ports:
+      - "127.0.0.1:${DB_OPERATIONS_PORT:-5433}:5432"
+    volumes:
+      - operations-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", 'pg_isready -h 127.0.0.1 -U "$$POSTGRES_USER" -d "$$POSTGRES_DB"']
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+
+volumes:
+  identity-data:
+  company-data:
+  placement-data:
+  operations-data:

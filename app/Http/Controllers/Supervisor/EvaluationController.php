@@ -115,7 +115,7 @@ class EvaluationController extends Controller
         $isDraft = $request->isDraft();
         $ratings = array_filter($request->validated('ratings') ?? [], fn ($rating): bool => $rating !== null);
 
-        DB::transaction(function () use ($request, $placement, $isDraft, $ratings): void {
+        DB::connection((new PerformanceEvaluation)->getConnectionName())->transaction(function () use ($request, $placement, $isDraft, $ratings): void {
             $evaluation = $placement->evaluations()->where('evaluation_status', EvaluationStatus::Draft)->first()
                 ?? new PerformanceEvaluation(['placement_id' => $placement->placement_id]);
 

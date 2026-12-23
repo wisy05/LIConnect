@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests\Company;
 
+use App\Models\CompanySupervisor;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
@@ -22,7 +23,7 @@ class DecideTransferRequest extends FormRequest
     {
         return [
             'decision' => ['required', 'in:confirm,reject'],
-            'supervisor' => ['required_if:decision,confirm', 'nullable', 'integer', Rule::exists('COMPANY_SUPERVISOR', 'company_sv_id')->where('company_id', $this->user()->company?->company_id)],
+            'supervisor' => ['required_if:decision,confirm', 'nullable', 'integer', Rule::exists(CompanySupervisor::class, 'company_sv_id')->where('company_id', $this->user()->company?->company_id)],
             'report_date' => ['required_if:decision,confirm', 'nullable', 'date'],
             'remarks' => ['nullable', 'string', 'max:2000'],
         ];

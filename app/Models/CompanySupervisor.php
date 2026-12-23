@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\UsesCompanySupervisorDatabase;
 use Database\Factories\CompanySupervisorFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -16,7 +17,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 class CompanySupervisor extends Model
 {
     /** @use HasFactory<CompanySupervisorFactory> */
-    use HasFactory;
+    use HasFactory, UsesCompanySupervisorDatabase;
 
     protected $table = 'COMPANY_SUPERVISOR';
 

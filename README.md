@@ -136,6 +136,24 @@ These accounts exist only if you seeded the database.
 
 For a student, register a new account (the email must end with `@student.utem.edu.my`), or use the student account in [`DemoAccountSeeder`](database/seeders/DemoAccountSeeder.php).
 
+### Empty FTMK accounts
+
+Use these to test the whole workflow from the start. They have no positions, applications or placements yet. The password for all of them is `abcd1234`.
+
+| Role | Email |
+|---|---|
+| Student | `ftmk.student@liconnect.test` |
+| Company | `ftmk.company@liconnect.test` |
+| Company supervisor | `ftmk.supervisor@liconnect.test` |
+| Lecturer (SVF) | `ftmk.lecturer@liconnect.test` |
+| Admin | `ftmk.admin@liconnect.test` |
+
+To add only these accounts to a database you already have:
+
+```bash
+php artisan db:seed --class=FtmkDummySeeder
+```
+
 > The demo passwords are public. Do not seed demo data on a live server.
 
 ---

@@ -21,6 +21,20 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Module Database Connections
+    |--------------------------------------------------------------------------
+    |
+    | A module whose tables live in another database (for example a teammate's
+    | PostgreSQL) names that connection here. Empty means the default one.
+    |
+    */
+
+    'modules' => [
+        'company_supervisor' => env('COMPANY_SUPERVISOR_CONNECTION') ?: null,
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
     | Database Connections
     |--------------------------------------------------------------------------
     |
@@ -117,6 +131,91 @@ return [
             'options' => extension_loaded('pdo_sqlsrv') ? [
                 PDO::SQLSRV_ATTR_FETCHES_NUMERIC_TYPE => true,
             ] : [],
+        ],
+
+        /*
+         * Service databases (Docker, see docker-compose.yml). They are not used
+         * until the tables are split; the default connection stays DB_CONNECTION.
+         */
+
+        // Identity & Access Service (MySQL)
+        'identity' => [
+            'driver' => 'mysql',
+            'host' => env('DB_IDENTITY_HOST', '127.0.0.1'),
+            'port' => env('DB_IDENTITY_PORT', '3307'),
+            'database' => env('DB_IDENTITY_DATABASE', 'liconnect_identity'),
+            'username' => env('DB_IDENTITY_USERNAME', 'liconnect'),
+            'password' => env('DB_IDENTITY_PASSWORD', ''),
+            'charset' => 'utf8mb4',
+            'collation' => 'utf8mb4_unicode_ci',
+            'prefix' => '',
+            'prefix_indexes' => true,
+            'strict' => true,
+            'engine' => null,
+        ],
+
+        // Company & Recruitment Service (PostgreSQL)
+        'company' => [
+            'driver' => 'pgsql',
+            'host' => env('DB_COMPANY_HOST', '127.0.0.1'),
+            'port' => env('DB_COMPANY_PORT', '5432'),
+            'database' => env('DB_COMPANY_DATABASE', 'liconnect_company'),
+            'username' => env('DB_COMPANY_USERNAME', 'liconnect'),
+            'password' => env('DB_COMPANY_PASSWORD', ''),
+            'charset' => 'utf8',
+            'prefix' => '',
+            'prefix_indexes' => true,
+            'search_path' => 'public',
+            'sslmode' => 'prefer',
+        ],
+
+        // Placement & Monitoring Service (SQL Server)
+        'placement' => [
+            'driver' => 'sqlsrv',
+            'host' => env('DB_PLACEMENT_HOST', '127.0.0.1'),
+            'port' => env('DB_PLACEMENT_PORT', '14330'),
+            'database' => env('DB_PLACEMENT_DATABASE', 'liconnect_placement'),
+            'username' => env('DB_PLACEMENT_USERNAME', 'sa'),
+            'password' => env('DB_PLACEMENT_PASSWORD', ''),
+            'charset' => 'utf8',
+            'prefix' => '',
+            'prefix_indexes' => true,
+            'encrypt' => 'yes',
+            'trust_server_certificate' => env('DB_PLACEMENT_TRUST_SERVER_CERTIFICATE', 'true'),
+            'options' => extension_loaded('pdo_sqlsrv') ? [
+                PDO::SQLSRV_ATTR_FETCHES_NUMERIC_TYPE => true,
+            ] : [],
+        ],
+
+        // Supervision, Claims & Notification Service (PostgreSQL on Alpine Linux)
+        'operations' => [
+            'driver' => 'pgsql',
+            'host' => env('DB_OPERATIONS_HOST', '127.0.0.1'),
+            'port' => env('DB_OPERATIONS_PORT', '5433'),
+            'database' => env('DB_OPERATIONS_DATABASE', 'liconnect_operations'),
+            'username' => env('DB_OPERATIONS_USERNAME', 'liconnect'),
+            'password' => env('DB_OPERATIONS_PASSWORD', ''),
+            'charset' => 'utf8',
+            'prefix' => '',
+            'prefix_indexes' => true,
+            'search_path' => 'public',
+            'sslmode' => 'prefer',
+        ],
+
+        // Company Supervisor module on a teammate's PostgreSQL (over ZeroTier).
+        // Used only when COMPANY_SUPERVISOR_CONNECTION=company_supervisor.
+        'company_supervisor' => [
+            'driver' => 'pgsql',
+            'host' => env('DB_COMPANY_SUPERVISOR_HOST', '127.0.0.1'),
+            'port' => env('DB_COMPANY_SUPERVISOR_PORT', '5432'),
+            'database' => env('DB_COMPANY_SUPERVISOR_DATABASE', 'liconnect_db'),
+            'username' => env('DB_COMPANY_SUPERVISOR_USERNAME', ''),
+            'password' => env('DB_COMPANY_SUPERVISOR_PASSWORD', ''),
+            'charset' => 'utf8',
+            'prefix' => '',
+            'prefix_indexes' => true,
+            'search_path' => 'public',
+            'sslmode' => 'prefer',
         ],
 
     ],

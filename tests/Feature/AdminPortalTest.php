@@ -185,6 +185,14 @@ class AdminPortalTest extends TestCase
             ->assertDontSee('Muhammad Haziq Darwisy');
     }
 
+    public function test_users_can_be_searched_by_company_supervisor_name(): void
+    {
+        $this->get(route('admin.users.index', ['q' => 'Farah Lim']))
+            ->assertOk()
+            ->assertSee('farah.lim@nexora.example.my')
+            ->assertDontSee('kavitha@nexora.example.my');
+    }
+
     public function test_csv_import_creates_every_valid_row(): void
     {
         Notification::fake();

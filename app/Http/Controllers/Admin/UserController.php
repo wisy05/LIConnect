@@ -7,6 +7,7 @@ use App\Enums\UserRole;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\ImportUsersRequest;
 use App\Http\Requests\Admin\SaveUserRequest;
+use App\Models\CompanySupervisor;
 use App\Models\User;
 use App\Support\Lookups;
 use Illuminate\Contracts\View\View;
@@ -68,7 +69,7 @@ class UserController extends Controller
                 ->orWhereHas('student', fn (Builder $student) => $student->where('full_name', 'like', "%{$search}%")->orWhere('matric_no', 'like', "%{$search}%"))
                 ->orWhereHas('lecturer', fn (Builder $lecturer) => $lecturer->where('full_name', 'like', "%{$search}%"))
                 ->orWhereHas('company', fn (Builder $company) => $company->where('company_name', 'like', "%{$search}%"))
-                ->orWhereHas('companySupervisor', fn (Builder $supervisor) => $supervisor->where('full_name', 'like', "%{$search}%"))
+                ->orWhereIn('user_id', CompanySupervisor::query()->where('full_name', 'like', "%{$search}%")->pluck('user_id'))
                 ->orWhereHas('administrator', fn (Builder $admin) => $admin->where('full_name', 'like', "%{$search}%"))))
             ->orderByDesc('user_id')
             ->get();

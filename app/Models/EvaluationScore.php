@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\UsesCompanySupervisorDatabase;
 use Database\Factories\EvaluationScoreFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -15,7 +16,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 class EvaluationScore extends Model
 {
     /** @use HasFactory<EvaluationScoreFactory> */
-    use HasFactory;
+    use HasFactory, UsesCompanySupervisorDatabase;
 
     protected $table = 'EVALUATION_SCORE';
 
