@@ -49,9 +49,45 @@
             </x-ui.card>
 
             <x-ui.card title="Company evaluation">
-                <x-ui.alert tone="info" icon="alert">
-                    Company supervisor evaluation will be available after the internship ends.
-                </x-ui.alert>
+                @if ($evaluation = $student['evaluation'])
+                    <x-slot:actions>
+                        <x-ui.badge :status="$evaluation['tone']">Grade {{ $evaluation['grade'] }}</x-ui.badge>
+                    </x-slot:actions>
+
+                    <div class="flex flex-col gap-5">
+                        <div class="flex items-end justify-between gap-4">
+                            <p class="text-fg">
+                                <span class="text-display font-extrabold text-primary">{{ $evaluation['score'] }}</span>
+                                <span class="text-body font-medium text-fg-secondary">/ {{ $evaluation['max'] }}</span>
+                            </p>
+                            <p class="text-right text-small text-fg-secondary">
+                                {{ $evaluation['evaluated_by'] }}<br>{{ $evaluation['submitted'] }}
+                            </p>
+                        </div>
+
+                        <div class="flex flex-col gap-3">
+                            @foreach ($evaluation['criteria'] as $criterion)
+                                <x-ui.progress
+                                    :label="$criterion['label']"
+                                    :caption="($criterion['rating'] ?? '–').' / '.$evaluation['max_rating']"
+                                    :value="$criterion['rating'] ?? 0"
+                                    :max="$evaluation['max_rating']"
+                                    :tone="$evaluation['tone']"
+                                />
+                            @endforeach
+                        </div>
+
+                        <dl class="flex flex-col gap-4 border-t border-line pt-4">
+                            <x-ui.detail label="Job offer">{{ $evaluation['job_offer'] }}</x-ui.detail>
+                            <x-ui.detail label="Strengths"><span class="whitespace-pre-line font-normal">{{ $evaluation['strengths'] }}</span></x-ui.detail>
+                            <x-ui.detail label="Areas to improve"><span class="whitespace-pre-line font-normal">{{ $evaluation['improvements'] }}</span></x-ui.detail>
+                        </dl>
+                    </div>
+                @else
+                    <x-ui.alert tone="info" icon="alert">
+                        {{ $student['evaluation_pending'] }}
+                    </x-ui.alert>
+                @endif
             </x-ui.card>
         </div>
     </div>

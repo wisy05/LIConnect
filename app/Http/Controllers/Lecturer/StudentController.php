@@ -2,14 +2,18 @@
 
 namespace App\Http\Controllers\Lecturer;
 
+use App\Enums\EvaluationStatus;
 use App\Enums\LogbookStatus;
 use App\Enums\PlacementStatus;
 use App\Enums\ReportStatus;
 use App\Enums\RequestStatus;
 use App\Http\Controllers\Controller;
 use App\Http\Controllers\Lecturer\Concerns\ResolvesLecturer;
+use App\Http\Requests\Supervisor\StoreEvaluationRequest;
+use App\Models\PerformanceEvaluation;
 use App\Models\Placement;
 use App\Models\ProgressReport;
+use App\Support\EvaluationScore;
 use Carbon\CarbonInterface;
 use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Collection;
@@ -74,7 +78,7 @@ class StudentController extends Controller
     public function show(Request $request, int $student): View
     {
         $placement = $this->placement($request, $student);
-        $placement->load(['logbookEntries', 'progressReports', 'visits', 'changeRequests.newCompany', 'changeRequests.newBranch']);
+        $placement->load(['logbookEntries', 'progressReports', 'visits', 'changeRequests.newCompany', 'changeRequests.newBranch', 'evaluations.scores', 'evaluations.companySupervisor']);
 
         $entries = $placement->logbookEntries->where('entry_status', '!=', LogbookStatus::Draft);
         $logbook = [
@@ -112,7 +116,52 @@ class StudentController extends Controller
             ],
             'logbook_status' => $logbook,
             'reports' => $this->reportTimeline($reports, $next),
+            'evaluation' => $this->evaluation($placement),
+            'evaluation_pending' => $placement->end_date->isPast()
+                ? 'The internship has ended. Waiting for the company supervisor to submit the evaluation.'
+                : 'Company supervisor evaluation will be available after the internship ends.',
         ]]);
+    }
+
+    /**
+     * The company supervisor's submitted evaluation (drafts stay hidden).
+     *
+     * @return array{score: int, max: int, grade: string, tone: string, evaluated_by: string, submitted: string, criteria: list<array{label: string, rating: int|null}>, max_rating: int, job_offer: string, strengths: string, improvements: string}|null
+     */
+    private function evaluation(Placement $placement): ?array
+    {
+        $evaluation = $placement->evaluations
+            ->where('evaluation_status', EvaluationStatus::Submitted)
+            ->sortByDesc('evaluation_id')
+            ->first();
+
+        if (! $evaluation instanceof PerformanceEvaluation) {
+            return null;
+        }
+
+        $score = (int) round((float) $evaluation->performance_score);
+        $ratings = $evaluation->scores->mapWithKeys(fn ($rating): array => [$rating->criteria_name => (int) round((float) $rating->score)]);
+
+        return [
+            'score' => $score,
+            'max' => 100,
+            'grade' => EvaluationScore::grade($score),
+            'tone' => match (true) {
+                $score >= 70 => 'success',
+                $score >= 50 => 'warning',
+                default => 'danger',
+            },
+            'evaluated_by' => $evaluation->companySupervisor?->full_name ?? $placement->companySupervisor?->full_name ?? '—',
+            'submitted' => $evaluation->submitted_date?->format('d M Y') ?? '—',
+            'criteria' => collect(StoreEvaluationRequest::CRITERIA)
+                ->map(fn (string $label, string $key): array => ['label' => $label, 'rating' => $ratings[$key] ?? null])
+                ->values()
+                ->all(),
+            'max_rating' => EvaluationScore::MAX_RATING,
+            'job_offer' => StoreEvaluationRequest::JOB_OFFERS[$evaluation->job_offer] ?? '—',
+            'strengths' => $evaluation->strengths ?: '—',
+            'improvements' => $evaluation->improvements ?: '—',
+        ];
     }
 
     /**

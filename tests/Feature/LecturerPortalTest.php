@@ -114,6 +114,29 @@ class LecturerPortalTest extends TestCase
             ->assertSee('Kulim Hi-Tech, Kedah');
     }
 
+    public function test_student_detail_shows_the_submitted_company_evaluation(): void
+    {
+        $this->get(route('lecturer.students.show', $this->student('Nurul Ain')->placement_id))
+            ->assertOk()
+            ->assertSee('Grade A-')
+            ->assertSee('89')
+            ->assertSee('Technical knowledge &amp; skills', false)
+            ->assertSee('Yes – full-time offer')
+            ->assertSee('Quick learner')
+            ->assertDontSee('Waiting for the company supervisor');
+    }
+
+    public function test_student_detail_hides_a_draft_company_evaluation(): void
+    {
+        $placement = $this->student('Nurul Ain');
+        $placement->evaluations()->update(['evaluation_status' => 'draft']);
+
+        $this->get(route('lecturer.students.show', $placement->placement_id))
+            ->assertOk()
+            ->assertSee('Waiting for the company supervisor to submit the evaluation.')
+            ->assertDontSee('Grade A-');
+    }
+
     public function test_students_of_other_lecturers_are_not_found(): void
     {
         $other = Placement::query()->where('lecturer_id', '!=', $this->lecturer->lecturer_id)->firstOrFail();
