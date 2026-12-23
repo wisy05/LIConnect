@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Supervisor;
 
 use App\Enums\LogbookStatus;
+use App\Http\Controllers\Concerns\RemembersNotificationsReturnUrl;
 use App\Http\Controllers\Controller;
 use App\Http\Controllers\Supervisor\Concerns\ResolvesSupervisor;
 use App\Models\LogbookEntry;
@@ -14,7 +15,7 @@ use Illuminate\Http\Request;
 
 class NotificationController extends Controller
 {
-    use ResolvesSupervisor;
+    use RemembersNotificationsReturnUrl, ResolvesSupervisor;
 
     /**
      * CSV-06 · Logbook Status Monitoring & Notifications.
@@ -29,6 +30,7 @@ class NotificationController extends Controller
             ->pluck('entry_status', 'entry_id');
 
         return view('supervisor.notifications.index', [
+            'backUrl' => $this->notificationsBackUrl($request),
             'stats' => [
                 ['icon' => 'clock', 'label' => 'Pending', 'value' => (string) $entries->where('entry_status', LogbookStatus::Submitted)->count(), 'hint' => 'Requires your action'],
                 ['icon' => 'check-circle', 'label' => 'Verified', 'value' => (string) $entries->where('entry_status', LogbookStatus::Verified)->count(), 'hint' => 'This session'],

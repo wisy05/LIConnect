@@ -3,6 +3,7 @@
         :breadcrumbs="['Supervisor Portal', 'Notifications']"
         title="Logbook Status Monitoring"
         description="Track the verification status of every intern’s logbook."
+        :back="$backUrl"
     />
 
     <div class="grid grid-cols-1 gap-4 md:grid-cols-3">

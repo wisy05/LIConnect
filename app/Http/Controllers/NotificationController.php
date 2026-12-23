@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Controllers\Concerns\RemembersNotificationsReturnUrl;
 use App\Models\UserNotification;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
@@ -9,6 +10,8 @@ use Illuminate\Http\Request;
 
 class NotificationController extends Controller
 {
+    use RemembersNotificationsReturnUrl;
+
     /**
      * Icon and badge tone per NOTIFICATION.notif_type.
      *
@@ -58,11 +61,6 @@ class NotificationController extends Controller
     private const LIMIT = 50;
 
     /**
-     * Session key holding the page the user was on before opening notifications.
-     */
-    private const RETURN_KEY = 'notifications.return_to';
-
-    /**
      * Notifications of the signed-in user (bell icon in the top bar).
      */
     public function index(Request $request): View
@@ -72,7 +70,7 @@ class NotificationController extends Controller
 
         return view('notifications.index', [
             'portal' => $user->role->portal(),
-            'backUrl' => $this->returnUrl($request),
+            'backUrl' => $this->notificationsBackUrl($request),
             'unread' => $notifications->where('is_read', false)->count(),
             'notifications' => $notifications->map(fn (UserNotification $notification): array => [
                 'url' => route('notifications.show', $notification),
@@ -110,23 +108,6 @@ class NotificationController extends Controller
                 'action_label' => self::ACTION_LABELS[$notification->notif_type] ?? 'Open related page',
             ],
         ]);
-    }
-
-    /**
-     * Where "Back" on the notifications list leads: the page the user came
-     * from (kept while they open notifications), else their dashboard.
-     */
-    private function returnUrl(Request $request): string
-    {
-        $previous = url()->previous();
-        $path = trim((string) parse_url($previous, PHP_URL_PATH), '/');
-        $isSameSite = str_starts_with($previous, $request->getSchemeAndHttpHost().'/');
-
-        if ($isSameSite && $previous !== $request->fullUrl() && ! str_starts_with($path, 'notifications')) {
-            $request->session()->put(self::RETURN_KEY, $previous);
-        }
-
-        return $request->session()->get(self::RETURN_KEY, route($request->user()->role->portal().'.dashboard'));
     }
 
     public function markAllRead(Request $request): RedirectResponse

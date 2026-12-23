@@ -132,6 +132,18 @@ class SupervisorPortalTest extends TestCase
         $this->post(route('supervisor.logbook.verify', $foreign->entry_id), ['decision' => 'verify'])->assertNotFound();
     }
 
+    public function test_notifications_back_button_returns_to_the_previous_page(): void
+    {
+        $this->from(route('supervisor.logbook.index'))->get(route('supervisor.notifications.index'))
+            ->assertOk()
+            ->assertSee('href="'.route('supervisor.logbook.index').'"', false);
+
+        $notification = $this->supervisor->user->appNotifications()->latest('notification_id')->firstOrFail();
+
+        $this->from(route('notifications.show', $notification))->get(route('supervisor.notifications.index'))
+            ->assertSee('href="'.route('supervisor.logbook.index').'"', false);
+    }
+
     public function test_mark_all_notifications_read(): void
     {
         $this->post(route('supervisor.notifications.read-all'))->assertRedirect(route('supervisor.notifications.index'));
