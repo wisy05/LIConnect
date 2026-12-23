@@ -3,13 +3,14 @@
         :breadcrumbs="[config('portals.'.$portal.'.label'), 'Notifications', 'Details']"
         :title="$notification['title']"
         :description="'Received '.$notification['received']"
+        :back="$portal === 'supervisor' ? route('supervisor.notifications.index') : route('notifications.index')"
+        back-label="Back to notifications"
     >
-        <x-slot:actions>
-            <x-ui.button variant="secondary" :href="$portal === 'supervisor' ? route('supervisor.notifications.index') : route('notifications.index')">All notifications</x-ui.button>
-            @if ($notification['action_url'])
+        @if ($notification['action_url'])
+            <x-slot:actions>
                 <x-ui.button :href="$notification['action_url']">{{ $notification['action_label'] }}</x-ui.button>
-            @endif
-        </x-slot:actions>
+            </x-slot:actions>
+        @endif
     </x-ui.page-header>
 
     <x-ui.card class="max-w-3xl">

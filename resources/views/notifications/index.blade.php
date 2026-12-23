@@ -3,6 +3,7 @@
         :breadcrumbs="[config('portals.'.$portal.'.label'), 'Notifications']"
         title="Notifications"
         :description="$unread > 0 ? trans_choice(':count unread notification|:count unread notifications', $unread) : 'You are all caught up.'"
+        :back="$backUrl"
     >
         @if ($unread > 0)
             <x-slot:actions>

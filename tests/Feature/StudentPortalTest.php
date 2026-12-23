@@ -352,6 +352,29 @@ class StudentPortalTest extends TestCase
         $this->assertSame(0, $this->student->user->appNotifications()->where('is_read', false)->count());
     }
 
+    public function test_notifications_back_button_returns_to_the_previous_page(): void
+    {
+        $notification = $this->student->user->appNotifications()->create(['title' => 'Hello student', 'message' => 'x', 'notif_type' => 'placement', 'is_read' => false]);
+
+        $this->from(route('student.logbook.index'))->get(route('notifications.index'))
+            ->assertOk()
+            ->assertSee('href="'.route('student.logbook.index').'"', false);
+
+        $this->get(route('notifications.show', $notification))
+            ->assertOk()
+            ->assertSee('Back to notifications');
+
+        $this->from(route('notifications.show', $notification))->get(route('notifications.index'))
+            ->assertSee('href="'.route('student.logbook.index').'"', false);
+    }
+
+    public function test_notifications_back_button_falls_back_to_the_dashboard(): void
+    {
+        $this->get(route('notifications.index'))
+            ->assertOk()
+            ->assertSee('href="'.route('student.dashboard').'"', false);
+    }
+
     public function test_company_request_is_saved_with_its_document(): void
     {
         $this->post(route('student.companies.request.store'), [
