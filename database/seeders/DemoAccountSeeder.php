@@ -38,6 +38,7 @@ class DemoAccountSeeder extends Seeder
      */
     public const PASSWORD_OVERRIDES = [
         'safiza@utem.example.my' => 'abcd1234',
+        'b032520043@student.utem.edu.my' => 'abcd1234',
     ];
 
     public const EXTRA_ADMIN_EMAIL = 'admin@utem.example.my';
