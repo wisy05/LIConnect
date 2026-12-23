@@ -318,6 +318,9 @@ class StudentPortalTest extends TestCase
 
     public function test_allowance_filter_and_display(): void
     {
+        // Before the seeded Petrodigital deadlines (10 and 20 Dec 2026), so its positions are still open.
+        $this->travelTo('2026-12-01');
+
         $this->get(route('student.companies.index', ['allowance' => '1000']))
             ->assertOk()
             ->assertSee('Petrodigital Solutions')
