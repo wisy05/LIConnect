@@ -129,7 +129,6 @@
                         </li>
                     @endforeach
                 </ul>
-                <p class="text-small text-fg-muted">Source: JK LI FTMK briefing. Capping updates are announced by email.</p>
             </x-ui.card>
 
             <x-ui.card title="What happens next">
