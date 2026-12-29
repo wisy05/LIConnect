@@ -26,6 +26,7 @@ class DatabaseSeeder extends Seeder
             AdminQueueSeeder::class,
             FtmkDummySeeder::class,
             StudentModuleDemoSeeder::class,
+            CompanyPositionSeeder::class,
         ]);
     }
 }
