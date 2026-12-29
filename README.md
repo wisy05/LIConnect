@@ -134,7 +134,7 @@ These accounts exist only if you seeded the database.
 | Lecturer (SVF) | `safiza@utem.example.my` | `abcd1234` |
 | Admin | `ameer@utem.example.my` | `password` |
 
-For a student, register a new account (the email must end with `@student.utem.edu.my`), or use the student account in [`DemoAccountSeeder`](database/seeders/DemoAccountSeeder.php) (password `abcd1234`).
+For a student, register a new account (the email must end with `@student.utem.edu.my`), or use any seeded student account, such as `b032520043@student.utem.edu.my`. Every seeded student uses the password `abcd1234`.
 
 ### Empty FTMK accounts
 

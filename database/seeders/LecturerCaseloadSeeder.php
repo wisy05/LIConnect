@@ -119,7 +119,7 @@ class LecturerCaseloadSeeder extends Seeder
     private function place(string $name, string $matric, string $programme, string $companyName, string $positionTitle, string $start, string $end, PlacementStatus $status = PlacementStatus::Active): Placement
     {
         $student = Student::create([
-            'user_id' => User::factory()->role(UserRole::Student)->create(['email' => strtolower($matric).'@student.utem.edu.my', 'password_hash' => DemoAccountSeeder::PASSWORD])->user_id,
+            'user_id' => User::factory()->role(UserRole::Student)->create(['email' => strtolower($matric).'@student.utem.edu.my', 'password_hash' => DemoAccountSeeder::STUDENT_PASSWORD])->user_id,
             'matric_no' => $matric,
             'full_name' => $name,
             'programme' => $programme,

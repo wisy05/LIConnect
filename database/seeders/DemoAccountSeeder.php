@@ -14,11 +14,17 @@ use Illuminate\Database\Seeder;
 
 /**
  * One login per portal, matching the personas in the Figma design.
- * Every account uses the password "password".
+ * Every account uses the password "password", except students (STUDENT_PASSWORD)
+ * and the logins listed in PASSWORD_OVERRIDES.
  */
 class DemoAccountSeeder extends Seeder
 {
     public const PASSWORD = 'password';
+
+    /**
+     * Password of every seeded student account, chosen by the project owner.
+     */
+    public const STUDENT_PASSWORD = 'abcd1234';
 
     /**
      * @var array<string, string> role value => login email

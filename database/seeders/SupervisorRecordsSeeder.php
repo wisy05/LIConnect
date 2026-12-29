@@ -38,7 +38,7 @@ class SupervisorRecordsSeeder extends Seeder
             ['Aiman Hakimi', 'B032210045', 'BITC', $engineer, '2025-09-01', '2026-02-14', '2026-02-16', [4, 5, 4, 4, 4, 4, 5], 'contract'],
         ] as [$name, $matric, $programme, $position, $start, $end, $submitted, $ratings, $offer]) {
             $student = Student::create([
-                'user_id' => User::factory()->role(UserRole::Student)->create(['email' => strtolower($matric).'@student.utem.edu.my', 'password_hash' => DemoAccountSeeder::PASSWORD])->user_id,
+                'user_id' => User::factory()->role(UserRole::Student)->create(['email' => strtolower($matric).'@student.utem.edu.my', 'password_hash' => DemoAccountSeeder::STUDENT_PASSWORD])->user_id,
                 'matric_no' => $matric,
                 'full_name' => $name,
                 'programme' => $programme,

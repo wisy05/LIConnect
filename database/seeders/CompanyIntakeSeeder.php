@@ -125,7 +125,7 @@ class CompanyIntakeSeeder extends Seeder
     private function student(string $name, string $matric, string $programme, float $cgpa): Student
     {
         return Student::create([
-            'user_id' => User::factory()->role(UserRole::Student)->create(['email' => strtolower($matric).'@student.utem.edu.my', 'password_hash' => DemoAccountSeeder::PASSWORD])->user_id,
+            'user_id' => User::factory()->role(UserRole::Student)->create(['email' => strtolower($matric).'@student.utem.edu.my', 'password_hash' => DemoAccountSeeder::STUDENT_PASSWORD])->user_id,
             'matric_no' => $matric,
             'full_name' => $name,
             'programme' => $programme,

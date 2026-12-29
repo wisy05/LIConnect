@@ -90,7 +90,7 @@ class AdminQueueSeeder extends Seeder
         return Student::create([
             'user_id' => User::factory()->role(UserRole::Student)->create([
                 'email' => strtolower($matric).'@student.utem.edu.my',
-                'password_hash' => DemoAccountSeeder::PASSWORD,
+                'password_hash' => DemoAccountSeeder::STUDENT_PASSWORD,
                 'account_status' => $status,
             ])->user_id,
             'matric_no' => $matric,
