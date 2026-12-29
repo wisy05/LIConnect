@@ -52,6 +52,18 @@ class LecturerCaseloadSeeder extends Seeder
         $borneo = Company::create(['user_id' => $borneoHr->user_id, 'company_name' => 'Borneo Digital Sdn Bhd', 'ssm_no' => '201801077777', 'industry' => 'Software & Cloud Services', 'address' => 'Kota Kinabalu, Sabah', 'contact_email' => 'hr@borneodigital.example.my', 'approval_status' => 'approved']);
         CompanyBranch::create(['company_id' => $borneo->company_id, 'branch_name' => 'Kota Kinabalu', 'address' => 'Kota Kinabalu', 'state' => 'Sabah', 'is_hq' => true, 'branch_status' => 'active']);
         $borneo->positions()->create(['branch_id' => $borneo->headquarters->branch_id, 'position_title' => 'Software Intern', 'requirements' => 'PHP', 'vacancies' => 1, 'position_status' => 'closed']);
+        $borneo->positions()->create([
+            'branch_id' => $borneo->headquarters->branch_id,
+            'position_title' => 'Web Developer Intern',
+            'description' => 'Build and maintain web applications for tourism and logistics clients in Sabah.',
+            'requirements' => 'PHP, Laravel, JavaScript, MySQL',
+            'vacancies' => 2,
+            'allowance' => 1000,
+            'application_deadline' => '2027-02-15',
+            'position_status' => 'open',
+            'start_date' => '2027-03-01',
+            'end_date' => '2027-08-13',
+        ]);
 
         $aina = $this->place('Aina Sofea', 'B032410321', 'BAXI', 'Agrobotik Industries', 'IoT Engineer Intern', '2026-09-01', '2027-02-14');
         $ravi = $this->place('Ravi Kumar', 'B032410298', 'BITC', 'Kraftwerk Automation', 'Software Intern', '2026-09-01', '2027-02-14');

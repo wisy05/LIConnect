@@ -432,5 +432,6 @@ class CompanyPortalTest extends TestCase
             ->assertRedirect(route('company.dashboard'));
 
         $this->assertSame('Borneo Digital Sdn Bhd', auth()->user()->company->company_name);
+        $this->assertTrue(auth()->user()->company->positions()->where('position_title', 'Web Developer Intern')->where('position_status', PositionStatus::Open)->exists());
     }
 }
