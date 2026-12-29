@@ -166,5 +166,22 @@ class LogbookController extends Controller
             ],
             route('student.logbook.index'),
         );
+
+        if (! $verified && $entry->placement->lecturer) {
+            UserNotification::send(
+                $entry->placement->lecturer->user_id,
+                'Logbook returned · '.$entry->placement->student->full_name,
+                'The company supervisor returned the logbook entry for '.$entry->entry_date->format('d M Y').' to the student for correction.',
+                'logbook_returned',
+                $entry->entry_id,
+                [
+                    'Student' => $entry->placement->student->full_name.' ('.$entry->placement->student->matric_no.')',
+                    'Logbook date' => $entry->entry_date->format('l, d F Y'),
+                    'Company supervisor' => $entry->placement->companySupervisor?->full_name,
+                    'Comment' => $comment,
+                ],
+                route('lecturer.students.logbook', ['student' => $entry->placement_id, 'entry' => $entry->entry_id]),
+            );
+        }
     }
 }

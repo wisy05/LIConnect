@@ -8,6 +8,7 @@ use App\Enums\UserRole;
 use App\Models\CompanySupervisor;
 use App\Models\LogbookEntry;
 use App\Models\Placement;
+use App\Models\UserNotification;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -105,6 +106,29 @@ class SupervisorPortalTest extends TestCase
         $entry->refresh();
         $this->assertSame(LogbookStatus::Returned, $entry->entry_status);
         $this->assertSame('Add the deployment steps.', $entry->sv_comment);
+    }
+
+    public function test_returning_a_logbook_entry_notifies_the_faculty_supervisor(): void
+    {
+        $entry = $this->pendingEntry();
+        $lecturerUserId = $entry->placement->lecturer->user_id;
+
+        $this->post(route('supervisor.logbook.verify', $entry->entry_id), ['decision' => 'return', 'comment' => 'Add the deployment steps.']);
+
+        $notification = UserNotification::query()->where('user_id', $lecturerUserId)->where('notif_type', 'logbook_returned')->sole();
+        $this->assertStringContainsString('Muhammad Haziq Darwisy', $notification->title);
+        $this->assertSame(route('lecturer.students.logbook', ['student' => $entry->placement_id, 'entry' => $entry->entry_id], false), $notification->action_url);
+    }
+
+    public function test_verifying_a_logbook_entry_does_not_notify_the_faculty_supervisor(): void
+    {
+        $entry = $this->pendingEntry();
+        $lecturerUserId = $entry->placement->lecturer->user_id;
+
+        $this->post(route('supervisor.logbook.verify', $entry->entry_id), ['decision' => 'verify']);
+
+        $this->assertDatabaseMissing('NOTIFICATION', ['user_id' => $lecturerUserId, 'notif_type' => 'logbook_verified']);
+        $this->assertDatabaseMissing('NOTIFICATION', ['user_id' => $lecturerUserId, 'notif_type' => 'logbook_returned']);
     }
 
     public function test_bulk_verification_only_touches_pending_entries_of_own_interns(): void

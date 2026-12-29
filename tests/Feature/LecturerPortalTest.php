@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Enums\ClaimStatus;
+use App\Enums\LogbookStatus;
 use App\Enums\ReportStatus;
 use App\Enums\RequestStatus;
 use App\Enums\UserRole;
@@ -11,6 +12,7 @@ use App\Enums\VisitStatus;
 use App\Models\ChangeApproval;
 use App\Models\ExpenseClaim;
 use App\Models\FacultySupervisor;
+use App\Models\LogbookEntry;
 use App\Models\Placement;
 use App\Models\PlacementChangeRequest;
 use App\Models\ProgressReport;
@@ -492,5 +494,66 @@ class LecturerPortalTest extends TestCase
             ->assertOk()
             ->assertSee($paid->reference())
             ->assertSee('PV-2026-11-0301');
+    }
+
+    public function test_logbook_page_shows_entries_with_the_supervisors_comment(): void
+    {
+        $placement = $this->student('Muhammad Haziq Darwisy');
+        $returned = LogbookEntry::factory()->create([
+            'placement_id' => $placement->placement_id,
+            'entry_date' => '2026-11-27',
+            'tasks_description' => 'Wrote the API integration notes',
+            'entry_status' => LogbookStatus::Returned,
+            'sv_comment' => 'Please describe the endpoints you tested.',
+        ]);
+
+        $this->get(route('lecturer.students.logbook', ['student' => $placement->placement_id, 'entry' => $returned->entry_id]))
+            ->assertOk()
+            ->assertSee('Wrote the API integration notes')
+            ->assertSee('Please describe the endpoints you tested.')
+            ->assertSee('Supervisor comment');
+    }
+
+    public function test_logbook_page_filters_by_status_and_hides_drafts(): void
+    {
+        $placement = $this->student('Muhammad Haziq Darwisy');
+        LogbookEntry::factory()->create(['placement_id' => $placement->placement_id, 'tasks_description' => 'Unique verified task', 'entry_status' => LogbookStatus::Verified, 'verified_at' => now()]);
+        LogbookEntry::factory()->create(['placement_id' => $placement->placement_id, 'tasks_description' => 'Unique draft task', 'entry_status' => LogbookStatus::Draft]);
+
+        $this->get(route('lecturer.students.logbook', ['student' => $placement->placement_id, 'status' => 'returned']))
+            ->assertOk()
+            ->assertDontSee('Unique verified task');
+
+        $this->get(route('lecturer.students.logbook', ['student' => $placement->placement_id, 'status' => 'verified']))
+            ->assertOk()
+            ->assertSee('Unique verified task');
+
+        $this->get(route('lecturer.students.logbook', $placement->placement_id))
+            ->assertOk()
+            ->assertDontSee('Unique draft task');
+    }
+
+    public function test_logbook_of_another_lecturers_student_is_not_found(): void
+    {
+        $other = Placement::query()->where('lecturer_id', '!=', $this->lecturer->lecturer_id)->firstOrFail();
+
+        $this->get(route('lecturer.students.logbook', $other->placement_id))->assertNotFound();
+    }
+
+    public function test_student_page_shows_the_latest_supervisor_updates(): void
+    {
+        $placement = $this->student('Muhammad Haziq Darwisy');
+        LogbookEntry::factory()->create([
+            'placement_id' => $placement->placement_id,
+            'entry_status' => LogbookStatus::Verified,
+            'verified_at' => now()->addMinute(),
+            'sv_comment' => 'Great progress on the dashboard.',
+        ]);
+
+        $this->get(route('lecturer.students.show', $placement->placement_id))
+            ->assertOk()
+            ->assertSee('Latest supervisor updates')
+            ->assertSee('Great progress on the dashboard.')
+            ->assertSee(route('lecturer.students.logbook', $placement->placement_id));
     }
 }

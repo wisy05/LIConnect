@@ -37,6 +37,10 @@
 
         <div class="flex flex-col gap-6">
             <x-ui.card title="Logbook status">
+                <x-slot:actions>
+                    <x-ui.button variant="secondary" :href="route('lecturer.students.logbook', $student['id'])">View all entries</x-ui.button>
+                </x-slot:actions>
+
                 @foreach (['Verified' => 'success', 'Pending' => 'warning', 'Returned' => 'danger'] as $label => $tone)
                     <x-ui.progress
                         :label="$label"
@@ -46,6 +50,25 @@
                         :tone="$tone"
                     />
                 @endforeach
+
+                <div class="flex flex-col gap-1 border-t border-line pt-4">
+                    <p class="text-small font-semibold text-fg-secondary">Latest supervisor updates</p>
+                    @if ($student['logbook_updates'] === [])
+                        <p class="text-small text-fg-muted">The company supervisor has not reviewed any entries yet.</p>
+                    @else
+                        <ul class="flex flex-col">
+                            @foreach ($student['logbook_updates'] as $update)
+                                <x-ui.activity-item
+                                    :icon="$update['icon']"
+                                    :tone="$update['tone']"
+                                    :title="$update['title']"
+                                    :text="$update['text']"
+                                    :href="route('lecturer.students.logbook', ['student' => $student['id'], 'entry' => $update['id']])"
+                                />
+                            @endforeach
+                        </ul>
+                    @endif
+                </div>
             </x-ui.card>
 
             <x-ui.card title="Company evaluation">

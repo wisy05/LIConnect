@@ -3,6 +3,7 @@
 use App\Http\Controllers\Lecturer\ChangeRequestController;
 use App\Http\Controllers\Lecturer\ClaimController;
 use App\Http\Controllers\Lecturer\DashboardController;
+use App\Http\Controllers\Lecturer\LogbookController;
 use App\Http\Controllers\Lecturer\ProfileController;
 use App\Http\Controllers\Lecturer\ProgressReportController;
 use App\Http\Controllers\Lecturer\StudentController;
@@ -30,6 +31,7 @@ Route::put('profile/password', [ProfileController::class, 'updatePassword'])->na
 Route::get('students', [StudentController::class, 'index'])->name('students.index');
 Route::get('students/export', [StudentController::class, 'export'])->name('students.export');
 Route::get('students/{student}', [StudentController::class, 'show'])->name('students.show');
+Route::get('students/{student}/logbook', [LogbookController::class, 'index'])->whereNumber('student')->name('students.logbook');
 
 // Progress report review
 Route::get('reports', [ProgressReportController::class, 'index'])->name('reports.index');

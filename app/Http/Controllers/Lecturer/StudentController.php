@@ -10,6 +10,7 @@ use App\Enums\RequestStatus;
 use App\Http\Controllers\Controller;
 use App\Http\Controllers\Lecturer\Concerns\ResolvesLecturer;
 use App\Http\Requests\Supervisor\StoreEvaluationRequest;
+use App\Models\LogbookEntry;
 use App\Models\PerformanceEvaluation;
 use App\Models\Placement;
 use App\Models\ProgressReport;
@@ -115,12 +116,36 @@ class StudentController extends Controller
                     : 'None',
             ],
             'logbook_status' => $logbook,
+            'logbook_updates' => $this->logbookUpdates($entries),
             'reports' => $this->reportTimeline($reports, $next),
             'evaluation' => $this->evaluation($placement),
             'evaluation_pending' => $placement->end_date->isPast()
                 ? 'The internship has ended. Waiting for the company supervisor to submit the evaluation.'
                 : 'Company supervisor evaluation will be available after the internship ends.',
         ]]);
+    }
+
+    /**
+     * The latest company supervisor decisions (verified or returned entries).
+     *
+     * @param  Collection<int, LogbookEntry>  $entries
+     * @return list<array{id: int, title: string, text: string, tone: string, icon: string}>
+     */
+    private function logbookUpdates(Collection $entries): array
+    {
+        return $entries
+            ->whereIn('entry_status', [LogbookStatus::Verified, LogbookStatus::Returned])
+            ->sortByDesc(fn (LogbookEntry $entry) => $entry->verified_at ?? $entry->submitted_at ?? $entry->entry_date)
+            ->take(5)
+            ->map(fn (LogbookEntry $entry): array => [
+                'id' => $entry->entry_id,
+                'title' => $entry->entry_date->format('d M Y').' · '.$entry->entry_status->label(),
+                'text' => $entry->sv_comment ?: ($entry->entry_status === LogbookStatus::Verified ? 'Verified by the company supervisor' : 'Returned to the student for correction'),
+                'tone' => $entry->entry_status === LogbookStatus::Verified ? 'success' : 'danger',
+                'icon' => $entry->entry_status === LogbookStatus::Verified ? 'check-circle' : 'repeat',
+            ])
+            ->values()
+            ->all();
     }
 
     /**
