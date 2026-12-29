@@ -17,6 +17,7 @@ use App\Models\Student;
 use App\Models\User;
 use App\Models\UserNotification;
 use Database\Seeders\DemoAccountSeeder;
+use Database\Seeders\LecturerCaseloadSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Hash;
@@ -421,5 +422,15 @@ class CompanyPortalTest extends TestCase
         $this->assertTrue(Student::query()->where('full_name', 'Nur Zulaikha')->exists());
 
         $this->get(route('company.applications.index'))->assertOk()->assertDontSee('Nur Zulaikha');
+    }
+
+    public function test_borneo_digital_hr_can_sign_in_to_the_company_portal(): void
+    {
+        $this->post(route('logout'));
+
+        $this->post(route('login'), ['email' => LecturerCaseloadSeeder::BORNEO_HR_EMAIL, 'password' => LecturerCaseloadSeeder::BORNEO_HR_PASSWORD])
+            ->assertRedirect(route('company.dashboard'));
+
+        $this->assertSame('Borneo Digital Sdn Bhd', auth()->user()->company->company_name);
     }
 }

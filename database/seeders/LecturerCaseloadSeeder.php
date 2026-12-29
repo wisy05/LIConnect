@@ -33,6 +33,13 @@ use Illuminate\Database\Seeder;
  */
 class LecturerCaseloadSeeder extends Seeder
 {
+    /**
+     * Borneo Digital's HR login.
+     */
+    public const BORNEO_HR_EMAIL = 'hr@borneodigital.example.my';
+
+    public const BORNEO_HR_PASSWORD = 'abcd1234';
+
     private FacultySupervisor $lecturer;
 
     public function run(): void
@@ -41,7 +48,8 @@ class LecturerCaseloadSeeder extends Seeder
 
         $kraftwerk = Company::query()->where('company_name', 'Kraftwerk Automation')->firstOrFail();
         $kulim = CompanyBranch::create(['company_id' => $kraftwerk->company_id, 'branch_name' => 'Kulim Hi-Tech, Kedah', 'address' => 'Kulim Hi-Tech Park', 'state' => 'Kedah', 'is_hq' => false, 'branch_status' => 'active']);
-        $borneo = Company::create(['company_name' => 'Borneo Digital Sdn Bhd', 'ssm_no' => '201801077777', 'industry' => 'Software & Cloud Services', 'address' => 'Kota Kinabalu, Sabah', 'contact_email' => 'hr@borneodigital.example.my', 'approval_status' => 'approved']);
+        $borneoHr = User::factory()->role(UserRole::Company)->create(['email' => self::BORNEO_HR_EMAIL, 'password_hash' => self::BORNEO_HR_PASSWORD]);
+        $borneo = Company::create(['user_id' => $borneoHr->user_id, 'company_name' => 'Borneo Digital Sdn Bhd', 'ssm_no' => '201801077777', 'industry' => 'Software & Cloud Services', 'address' => 'Kota Kinabalu, Sabah', 'contact_email' => 'hr@borneodigital.example.my', 'approval_status' => 'approved']);
         CompanyBranch::create(['company_id' => $borneo->company_id, 'branch_name' => 'Kota Kinabalu', 'address' => 'Kota Kinabalu', 'state' => 'Sabah', 'is_hq' => true, 'branch_status' => 'active']);
         $borneo->positions()->create(['branch_id' => $borneo->headquarters->branch_id, 'position_title' => 'Software Intern', 'requirements' => 'PHP', 'vacancies' => 1, 'position_status' => 'closed']);
 
