@@ -6,7 +6,9 @@ use App\Http\Controllers\Supervisor\InternController;
 use App\Http\Controllers\Supervisor\LogbookController;
 use App\Http\Controllers\Supervisor\NotificationController;
 use App\Http\Controllers\Supervisor\ProfileController;
+use App\Http\Controllers\Supervisor\VisitController;
 use Illuminate\Support\Facades\Route;
+
 
 /*
 |--------------------------------------------------------------------------
@@ -31,9 +33,17 @@ Route::get('interns/{intern}', [InternController::class, 'show'])->name('interns
 // Scope C & D · Digital Logbook Verification & Status Monitoring
 Route::get('logbook', [LogbookController::class, 'index'])->name('logbook.index');
 Route::post('logbook/verify', [LogbookController::class, 'verifyMany'])->name('logbook.verify-many');
+Route::get('logbook/{entry}/attachment', [LogbookController::class, 'downloadAttachment'])->whereNumber('entry')->name('logbook.attachment');
 Route::post('logbook/{entry}/verify', [LogbookController::class, 'verify'])->name('logbook.verify');
+
 Route::get('notifications', [NotificationController::class, 'index'])->name('notifications.index');
+
 Route::post('notifications/read', [NotificationController::class, 'markAllRead'])->name('notifications.read-all');
+
+Route::post('notifications/{notification}/read', [NotificationController::class, 'markRead'])->name('notifications.read');
+
+Route::get('visits', [VisitController::class, 'index'])->name('visits.index');
+Route::post('visits/{visit}/respond', [VisitController::class, 'respond'])->whereNumber('visit')->name('visits.respond');
 
 // Scope E · Intern Performance Evaluation
 Route::get('evaluations', [EvaluationController::class, 'index'])->name('evaluations.index');

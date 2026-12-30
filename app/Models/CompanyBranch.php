@@ -17,6 +17,7 @@ class CompanyBranch extends Model
     /** @use HasFactory<CompanyBranchFactory> */
     use HasFactory;
 
+    protected $connection = 'sqlsrv';
     protected $table = 'COMPANY_BRANCH';
 
     protected $primaryKey = 'branch_id';

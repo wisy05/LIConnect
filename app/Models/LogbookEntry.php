@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 /**
  * Daily logbook entry (ERD: LOGBOOK_ENTRY).
@@ -18,6 +19,7 @@ class LogbookEntry extends Model
     /** @use HasFactory<LogbookEntryFactory> */
     use HasFactory;
 
+    protected $connection = 'sqlsrv';
     protected $table = 'LOGBOOK_ENTRY';
 
     protected $primaryKey = 'entry_id';
@@ -44,5 +46,11 @@ class LogbookEntry extends Model
     public function placement(): BelongsTo
     {
         return $this->belongsTo(Placement::class, 'placement_id', 'placement_id');
+    }
+
+    /** @return HasMany<LogbookEntryHistory, $this> */
+    public function history(): HasMany
+    {
+        return $this->hasMany(LogbookEntryHistory::class, 'entry_id', 'entry_id')->orderBy('revision_no');
     }
 }

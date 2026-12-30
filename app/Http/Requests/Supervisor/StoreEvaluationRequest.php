@@ -11,21 +11,44 @@ use Illuminate\Validation\Validator;
 class StoreEvaluationRequest extends FormRequest
 {
     /**
-     * Rating criteria shown on the evaluation form, keyed by field name.
+     * Evaluation criteria with their maximum marks.
      *
-     * @var array<string, string>
+     * @var array<string, array{label: string, max: int}>
      */
     public const CRITERIA = [
-        'technical' => 'Technical knowledge & skills',
-        'quality' => 'Quality of work',
-        'initiative' => 'Initiative & problem solving',
-        'communication' => 'Communication',
-        'teamwork' => 'Teamwork',
-        'discipline' => 'Discipline & punctuality',
-        'attitude' => 'Attitude & professionalism',
+        'a1' => [
+            'label' => 'Knowledge and skills – Administration and management',
+            'max' => 10,
+        ],
+        'a2' => [
+            'label' => 'Knowledge and skills – Technical field',
+            'max' => 20,
+        ],
+        'a3' => [
+            'label' => 'Quantity of work output – Administration and management',
+            'max' => 10,
+        ],
+        'a4' => [
+            'label' => 'Quantity of work output – Technical field',
+            'max' => 20,
+        ],
+        'a5' => [
+            'label' => 'Quality of work output',
+            'max' => 30,
+        ],
+        'b1' => [
+            'label' => 'Trainee personality',
+            'max' => 10,
+        ],
+        'c1' => [
+            'label' => 'Commitment',
+            'max' => 10,
+        ],
     ];
 
     /**
+     * Available job offer options.
+     *
      * @var array<string, string>
      */
     public const JOB_OFFERS = [
@@ -41,7 +64,8 @@ class StoreEvaluationRequest extends FormRequest
     }
 
     /**
-     * Drafts may be incomplete; a submitted evaluation needs every rating.
+     * Drafts may be incomplete.
+     * Submitted evaluations require every criterion and assessment field.
      *
      * @return array<string, ValidationRule|array<mixed>|string>
      */
@@ -49,32 +73,47 @@ class StoreEvaluationRequest extends FormRequest
     {
         $required = $this->isDraft() ? 'nullable' : 'required';
 
-        return [
+        $rules = [
             'action' => ['required', 'in:draft,submit'],
             'ratings' => [$required, 'array'],
-            ...collect(self::CRITERIA)->mapWithKeys(fn (string $label, string $key): array => [
-                "ratings.{$key}" => [$required, 'integer', 'between:1,5'],
-            ])->all(),
             'strengths' => [$required, 'string', 'max:2000'],
             'improvements' => [$required, 'string', 'max:2000'],
-            'job_offer' => [$required, Rule::in(array_keys(self::JOB_OFFERS))],
+            'comments' => ['nullable', 'string', 'max:2000'],
+            'job_offer' => [
+                $required,
+                Rule::in(array_keys(self::JOB_OFFERS)),
+            ],
         ];
+
+        foreach (self::CRITERIA as $key => $criterion) {
+            $rules["ratings.{$key}"] = [
+                $required,
+                'integer',
+                'between:0,' . $criterion['max'],
+            ];
+        }
+
+        return $rules;
     }
 
     /**
+     * Custom attribute names for validation messages.
+     *
      * @return array<string, string>
      */
     public function attributes(): array
     {
         return collect(self::CRITERIA)
-            ->mapWithKeys(fn (string $label, string $key): array => ["ratings.{$key}" => $label])
+            ->mapWithKeys(fn (array $criterion, string $key): array => [
+                "ratings.{$key}" => $criterion['label'],
+            ])
             ->put('job_offer', 'job offer')
             ->all();
     }
 
     /**
-     * Submitting is only allowed once the evaluation window has opened
-     * (two weeks before the internship ends); drafts can be saved any time.
+     * Submitting is only allowed once the evaluation window has opened.
+     * Drafts can be saved any time.
      *
      * @return array<int, \Closure(Validator): void>
      */
@@ -82,17 +121,31 @@ class StoreEvaluationRequest extends FormRequest
     {
         return [
             function (Validator $validator): void {
-                $placement = $this->user()->companySupervisor?->placements()->find($this->route('intern'));
+                $placement = $this->user()
+                    ->companySupervisor?->placements()
+                    ->find($this->route('intern'));
 
-                if ($this->isDraft() || ! $placement || EvaluationController::isOpen($placement)) {
+                if (
+                    $this->isDraft()
+                    || ! $placement
+                    || EvaluationController::isOpen($placement)
+                ) {
                     return;
                 }
 
-                $validator->errors()->add('action', 'The final evaluation opens on '.EvaluationController::opensOn($placement)->format('d M Y').'. You can save a draft until then.');
+                $validator->errors()->add(
+                    'action',
+                    'The final evaluation opens on '
+                    . EvaluationController::opensOn($placement)->format('d M Y')
+                    . '. You can save a draft until then.'
+                );
             },
         ];
     }
 
+    /**
+     * Check whether the current action is saving a draft.
+     */
     public function isDraft(): bool
     {
         return $this->input('action') === 'draft';

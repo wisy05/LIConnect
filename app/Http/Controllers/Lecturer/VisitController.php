@@ -108,6 +108,25 @@ class VisitController extends Controller
                     ],
                     route('student.dashboard'),
                 );
+
+                if ($placement->companySupervisor) {
+                    UserNotification::send(
+                        $placement->companySupervisor->user_id,
+                        'Lecturer requested an evaluation visit',
+                        $placement->lecturer->full_name.' scheduled a '.($mode === VisitMode::Online ? 'online' : 'physical').' visit for '.$placement->student->full_name.' on '.$visitAt->format('l, d F Y').' at '.$visitAt->format('g:i A').'. Please review the proposed date.',
+                        'visit_request',
+                        $visit->visit_id,
+                        [
+                            'Intern' => $placement->student->full_name,
+                            'Faculty supervisor' => $placement->lecturer->full_name,
+                            'Date' => $visitAt->format('l, d F Y'),
+                            'Time' => $visitAt->format('g:i A'),
+                            'Mode' => $mode->label(),
+                            'Notes' => $visit->visit_notes,
+                        ],
+                        route('supervisor.visits.index'),
+                    );
+                }
             }
         });
 

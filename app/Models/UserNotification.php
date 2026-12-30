@@ -17,6 +17,7 @@ class UserNotification extends Model
     /** @use HasFactory<UserNotificationFactory> */
     use HasFactory;
 
+    protected $connection = 'sqlsrv';
     protected $table = 'NOTIFICATION';
 
     protected $primaryKey = 'notification_id';

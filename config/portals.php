@@ -54,6 +54,7 @@ return [
             ['label' => 'Logbook Verification', 'icon' => 'book', 'route' => 'supervisor.logbook.index', 'active' => 'supervisor.logbook.*'],
             ['label' => 'Performance Evaluation', 'icon' => 'star', 'route' => 'supervisor.evaluations.index', 'active' => 'supervisor.evaluations.*'],
             ['label' => 'Notifications', 'icon' => 'bell', 'route' => 'supervisor.notifications.index', 'active' => 'supervisor.notifications.*'],
+            ['label' => 'Evaluation Visit', 'icon' => 'calendar', 'route' => 'supervisor.visits.index', 'active' => 'supervisor.visits.*'],
             ['label' => 'My Profile', 'icon' => 'user', 'route' => 'supervisor.profile.edit', 'active' => 'supervisor.profile.*'],
         ],
     ],

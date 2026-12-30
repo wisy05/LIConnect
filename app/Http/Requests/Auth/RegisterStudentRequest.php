@@ -3,6 +3,7 @@
 namespace App\Http\Requests\Auth;
 
 use App\Models\User;
+use App\Models\Student;
 use App\Support\Lookups;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
@@ -23,9 +24,25 @@ class RegisterStudentRequest extends FormRequest
     {
         return [
             'name' => ['required', 'string', 'max:255'],
-            'matric_no' => ['required', 'string', 'regex:/^[A-Z]\d{9}$/i', Rule::unique('STUDENT', 'matric_no')],
-            'email' => ['required', 'string', 'email', 'max:150', 'ends_with:@student.utem.edu.my', Rule::unique(User::class, 'email')],
+
+            'matric_no' => [
+                'required',
+                'string',
+                'regex:/^[A-Z]\d{9}$/i',
+                Rule::unique(Student::class, 'matric_no'),
+            ],
+
+            'email' => [
+                'required',
+                'string',
+                'email',
+                'max:150',
+                'ends_with:@student.utem.edu.my',
+                Rule::unique(User::class, 'email'),
+            ],
+
             'programme' => ['required', Rule::in(Lookups::programmeCodes())],
+
             'password' => ['required', 'confirmed', Password::min(8)],
         ];
     }

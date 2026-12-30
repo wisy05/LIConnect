@@ -79,8 +79,27 @@ class LogbookController extends Controller
                 'details' => $selected->tasks_description,
                 'skills' => $selected->skills_learned ?? '—',
                 'comment' => $selected->sv_comment,
-                'attachment' => $selected->attachment_path ? ['name' => basename($selected->attachment_path), 'meta' => 'Attachment'] : null,
+                'attachment' => $selected->attachment_path
+                     ? [
+                        'name' => basename($selected->attachment_path),
+                        'meta' => 'Attachment',
+                        'path' => $selected->attachment_path,
+                      ]
+                        : null,
                 'can_decide' => $selected->entry_status === LogbookStatus::Submitted,
+                'submission_type' => $this->submissionType($request, $selected),
+                'history' => UserNotification::query()
+                    ->where('user_id', $request->user()->user_id)
+                    ->where('notif_type', 'logbook_history')
+                    ->where('reference_id', $selected->entry_id)
+                    ->orderBy('created_at')
+                    ->get()
+                    ->map(fn (UserNotification $event): array => [
+                        'title' => data_get($event->details, 'Event', $event->title),
+                        'status' => data_get($event->details, 'Status', '—'),
+                        'comment' => data_get($event->details, 'Comment'),
+                        'date' => $event->created_at?->format('d M Y, g:i A'),
+                    ])->all(),
             ] : null,
             'tabs' => [
                 'pending' => 'Pending ('.$all->where('entry_status', LogbookStatus::Submitted)->count().')',
@@ -103,7 +122,7 @@ class LogbookController extends Controller
         $logbookEntry = $this->pendingEntries($request)->findOrFail($entry);
         $verified = $request->validated('decision') === 'verify';
 
-        DB::transaction(fn () => $this->decide($logbookEntry, $verified, $request->validated('comment')));
+        DB::transaction(fn () => $this->decide($logbookEntry, $verified, $request->validated('comment'), $request->user()->user_id));
 
         return redirect()->route('supervisor.logbook.index')->with('status', $verified
             ? 'Logbook entry verified.'
@@ -124,7 +143,7 @@ class LogbookController extends Controller
 
         $entries = $this->pendingEntries($request)->whereKey($validated['entries'])->get();
 
-        DB::transaction(fn () => $entries->each(fn (LogbookEntry $entry) => $this->decide($entry, true)));
+        DB::transaction(fn () => $entries->each(fn (LogbookEntry $entry) => $this->decide($entry, true, null, $request->user()->user_id)));
 
         return redirect()->route('supervisor.logbook.index')
             ->with('status', trans_choice(':count logbook entry verified.|:count logbook entries verified.', $entries->count()));
@@ -142,13 +161,39 @@ class LogbookController extends Controller
             ->with('placement.student');
     }
 
-    private function decide(LogbookEntry $entry, bool $verified, ?string $comment = null): void
+
+    private function submissionType(Request $request, LogbookEntry $entry): string
+    {
+        $firstSubmission = UserNotification::query()
+            ->where('user_id', $request->user()->user_id)
+            ->where('notif_type', 'logbook_history')
+            ->where('reference_id', $entry->entry_id)
+            ->whereIn('details->Event', ['New submission', 'Resubmitted'])
+            ->orderByDesc('created_at')
+            ->first();
+
+        return $firstSubmission && data_get($firstSubmission->details, 'Event') === 'Resubmitted'
+            ? 'Resubmitted'
+            : 'New submission';
+    }
+
+    private function decide(LogbookEntry $entry, bool $verified, ?string $comment, int $supervisorUserId): void
     {
         $entry->update([
             'entry_status' => $verified ? LogbookStatus::Verified : LogbookStatus::Returned,
             'sv_comment' => $comment,
             'verified_at' => $verified ? now() : null,
         ]);
+
+        UserNotification::send(
+            $supervisorUserId,
+            'Logbook revision event recorded',
+            ($verified ? 'Verified' : 'Returned').' logbook entry for '.$entry->entry_date->format('d M Y').'.',
+            'logbook_history',
+            $entry->entry_id,
+            ['Event' => $verified ? 'Supervisor verified' : 'Supervisor returned', 'Status' => $verified ? 'Verified' : 'Returned', 'Comment' => $comment],
+            route('supervisor.logbook.index'),
+        );
 
         UserNotification::send(
             $entry->placement->student->user_id,

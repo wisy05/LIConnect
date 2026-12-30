@@ -25,6 +25,7 @@ class FacultySupervisor extends Model
     /** @use HasFactory<FacultySupervisorFactory> */
     use HasFactory;
 
+    protected $connection = 'sqlsrv';
     protected $table = 'FACULTY_SUPERVISOR';
 
     protected $primaryKey = 'lecturer_id';

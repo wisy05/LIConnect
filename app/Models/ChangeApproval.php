@@ -18,6 +18,7 @@ class ChangeApproval extends Model
     /** @use HasFactory<ChangeApprovalFactory> */
     use HasFactory;
 
+    protected $connection = 'sqlsrv';
     protected $table = 'CHANGE_APPROVAL';
 
     protected $primaryKey = 'approval_id';

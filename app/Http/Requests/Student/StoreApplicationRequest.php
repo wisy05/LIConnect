@@ -31,26 +31,42 @@ class StoreApplicationRequest extends FormRequest
      *
      * @return array<string, ValidationRule|array<mixed>|string>
      */
-    public function rules(): array
-    {
-        $studentId = $this->user()->student->student_id;
 
-        return [
-            'position_id' => ['required', 'integer', Rule::exists('INTERNSHIP_POSITION', 'position_id')
+public function rules(): array
+{
+    $studentId = $this->user()->student->student_id;
+
+    return [
+        'position_id' => [
+            'required',
+            'integer',
+            Rule::exists('sqlsrv.INTERNSHIP_POSITION', 'position_id')
                 ->where('company_id', $this->route('company')->company_id)
                 ->where('position_status', PositionStatus::Open->value)
                 ->where(fn (QueryBuilder $query) => $query
                     ->whereNull('application_deadline')
-                    ->orWhereDate('application_deadline', '>=', today()->toDateString()))],
-            'resume_id' => ['required', 'integer', Rule::exists('STUDENT_DOCUMENT', 'document_id')
+                    ->orWhereDate('application_deadline', '>=', today()->toDateString())),
+        ],
+
+        'resume_id' => [
+            'required',
+            'integer',
+            Rule::exists('sqlsrv.STUDENT_DOCUMENT', 'document_id')
                 ->where('student_id', $studentId)
-                ->where('document_type', 'resume')],
-            'letter_id' => ['required', 'integer', Rule::exists('STUDENT_DOCUMENT', 'document_id')
+                ->where('document_type', 'resume'),
+        ],
+
+        'letter_id' => [
+            'required',
+            'integer',
+            Rule::exists('sqlsrv.STUDENT_DOCUMENT', 'document_id')
                 ->where('student_id', $studentId)
-                ->where('document_type', 'letter')],
-            'message' => ['nullable', 'string', 'max:2000'],
-        ];
-    }
+                ->where('document_type', 'letter'),
+        ],
+
+        'message' => ['nullable', 'string', 'max:2000'],
+    ];
+}
 
     /**
      * @return array<int, \Closure(Validator): void>

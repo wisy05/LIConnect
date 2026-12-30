@@ -21,6 +21,7 @@ class ExpenseClaim extends Model
     /** @use HasFactory<ExpenseClaimFactory> */
     use HasFactory;
 
+    protected $connection = 'sqlsrv';
     protected $table = 'EXPENSE_CLAIM';
 
     protected $primaryKey = 'claim_id';

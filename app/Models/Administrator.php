@@ -18,6 +18,7 @@ class Administrator extends Model
     /** @use HasFactory<AdministratorFactory> */
     use HasFactory;
 
+    protected $connection = 'sqlsrv';
     protected $table = 'ADMINISTRATOR';
 
     protected $primaryKey = 'admin_id';

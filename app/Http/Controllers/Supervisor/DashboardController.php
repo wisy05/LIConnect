@@ -23,8 +23,11 @@ class DashboardController extends Controller
      */
     public const NOTIFICATION_STYLES = [
         'logbook_submitted' => ['book', 'primary'],
+        'logbook_resubmitted' => ['refresh-cw', 'success'],
         'evaluation_due' => ['star', 'warning'],
         'placement' => ['users', 'primary'],
+        'visit_request' => ['calendar', 'warning'],
+        'visit_response' => ['calendar-check', 'success'],
     ];
 
     /**

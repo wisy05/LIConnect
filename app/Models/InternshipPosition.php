@@ -21,6 +21,7 @@ class InternshipPosition extends Model
     /** @use HasFactory<InternshipPositionFactory> */
     use HasFactory;
 
+    protected $connection = 'sqlsrv';
     protected $table = 'INTERNSHIP_POSITION';
 
     protected $primaryKey = 'position_id';

@@ -31,6 +31,8 @@ class NotificationController extends Controller
         'company_request' => ['building', 'primary'],
         'claim' => ['receipt', 'primary'],
         'visit' => ['map-pin', 'primary'],
+        'visit_request' => ['calendar', 'warning'],
+        'visit_response' => ['calendar-check', 'success'],
         'evaluation' => ['star', 'primary'],
     ];
 
@@ -53,6 +55,8 @@ class NotificationController extends Controller
         'company_request' => 'View company request',
         'claim' => 'View claim',
         'visit' => 'View visits',
+        'visit_request' => 'Review evaluation visit',
+        'visit_response' => 'View supervision visits',
     ];
 
     /**
@@ -78,6 +82,7 @@ class NotificationController extends Controller
                 'tone' => self::STYLES[$notification->notif_type][1] ?? 'primary',
                 'title' => $notification->title,
                 'text' => trim(($notification->message ? $notification->message.' · ' : '').$notification->created_at->diffForHumans()),
+                'is_read' => (bool) $notification->is_read,
                 'status' => $notification->is_read ? 'Read' : 'New',
             ])->all(),
         ]);

@@ -17,6 +17,7 @@ class StudentDocument extends Model
     /** @use HasFactory<StudentDocumentFactory> */
     use HasFactory;
 
+    protected $connection = 'sqlsrv';
     protected $table = 'STUDENT_DOCUMENT';
 
     protected $primaryKey = 'document_id';

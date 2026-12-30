@@ -17,12 +17,13 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
 /**
  * Faculty supervisor visit to an intern (ERD: SUPERVISOR_VISIT).
  */
-#[Fillable(['placement_id', 'lecturer_id', 'visit_date', 'visit_mode', 'visit_status', 'meeting_link', 'visit_notes', 'distance_km'])]
+#[Fillable(['placement_id', 'lecturer_id', 'visit_date', 'visit_mode', 'visit_status', 'meeting_link', 'visit_notes', 'distance_km', 'company_response', 'proposed_visit_date', 'company_response_reason', 'company_responded_at', 'lecturer_confirmed_at'])]
 class SupervisorVisit extends Model
 {
     /** @use HasFactory<SupervisorVisitFactory> */
     use HasFactory;
 
+    protected $connection = 'sqlsrv';
     protected $table = 'SUPERVISOR_VISIT';
 
     protected $primaryKey = 'visit_id';
@@ -39,6 +40,9 @@ class SupervisorVisit extends Model
             'visit_mode' => VisitMode::class,
             'visit_status' => VisitStatus::class,
             'distance_km' => 'decimal:1',
+            'proposed_visit_date' => 'datetime',
+            'company_responded_at' => 'datetime',
+            'lecturer_confirmed_at' => 'datetime',
         ];
     }
 

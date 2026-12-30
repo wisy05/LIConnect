@@ -34,7 +34,7 @@ class User extends Authenticatable
     public const UPDATED_AT = null;
 
     protected $table = 'USER_ACCOUNT';
-
+    protected $connection = 'sqlsrv';
     protected $primaryKey = 'user_id';
 
     /**

@@ -77,6 +77,7 @@ class LogbookController extends Controller
         DB::transaction(function () use ($request, $placement, $isDraft): void {
             $entry = $placement->logbookEntries()->whereDate('entry_date', $request->validated('date'))->first()
                 ?? new LogbookEntry(['placement_id' => $placement->placement_id, 'entry_date' => $request->validated('date')]);
+            $isResubmission = $entry->exists && $entry->entry_status === LogbookStatus::Returned;
 
             $entry->fill([
                 'working_hours' => $request->validated('hours'),
@@ -96,17 +97,27 @@ class LogbookController extends Controller
             if (! $isDraft && $placement->companySupervisor) {
                 UserNotification::send(
                     $placement->companySupervisor->user_id,
-                    'New logbook from '.$placement->student->full_name,
+                    'Logbook '.($isResubmission ? 'resubmitted by ' : 'new submission from ').$placement->student->full_name,
                     $placement->student->full_name.' submitted the logbook for '.$entry->entry_date->format('l, d M Y').'. It needs your verification.',
-                    'logbook_submitted',
+                    $isResubmission ? 'logbook_resubmitted' : 'logbook_submitted',
                     $entry->entry_id,
                     [
+                        'Submission type' => $isResubmission ? 'Resubmitted' : 'New submission',
                         'Intern' => $placement->student->full_name.' ('.$placement->student->matric_no.')',
                         'Date' => $entry->entry_date->format('l, d F Y'),
                         'Working hours' => rtrim(rtrim(number_format((float) $entry->working_hours, 1), '0'), '.').' hours',
                         'Tasks / activities' => str($entry->tasks_description)->limit(300)->toString(),
                         'Skills learned' => $entry->skills_learned,
                     ],
+                    route('supervisor.logbook.index'),
+                );
+                UserNotification::send(
+                    $placement->companySupervisor->user_id,
+                    'Logbook revision event recorded',
+                    ($isResubmission ? 'Resubmitted' : 'New submission').' for '.$entry->entry_date->format('d M Y').'.',
+                    'logbook_history',
+                    $entry->entry_id,
+                    ['Event' => $isResubmission ? 'Resubmitted' : 'New submission', 'Status' => 'Submitted', 'Comment' => null],
                     route('supervisor.logbook.index'),
                 );
             }

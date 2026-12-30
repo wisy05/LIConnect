@@ -20,6 +20,7 @@ class CompanyRequest extends Model
     /** @use HasFactory<CompanyRequestFactory> */
     use HasFactory;
 
+    protected $connection = 'sqlsrv';
     protected $table = 'COMPANY_REQUEST';
 
     protected $primaryKey = 'company_request_id';

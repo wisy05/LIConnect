@@ -8,6 +8,7 @@ use Database\Factories\PlacementFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -22,6 +23,7 @@ class Placement extends Model
     /** @use HasFactory<PlacementFactory> */
     use HasFactory;
 
+    protected $connection = 'sqlsrv';
     protected $table = 'PLACEMENT';
 
     protected $primaryKey = 'placement_id';
@@ -36,9 +38,27 @@ class Placement extends Model
         return [
             'start_date' => 'date',
             'end_date' => 'date',
-            'placement_status' => PlacementStatus::class,
         ];
     }
+
+
+/**
+ * Normalise placement status before returning the enum.
+ */
+protected function placementStatus(): Attribute
+{
+    return Attribute::make(
+        get: fn ($value) => PlacementStatus::from(
+            match (strtolower(trim($value ?? ''))) {
+                'complete', 'completed' => 'completed',
+                'ongoing', 'active' => 'active',
+                'pending' => 'pending',
+                'rejected' => 'rejected',
+                default => strtolower(trim($value ?? '')),
+            }
+        ),
+    );
+}
 
     /**
      * @return BelongsTo<Student, $this>

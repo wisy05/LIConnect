@@ -21,6 +21,7 @@ class PlacementChangeRequest extends Model
     /** @use HasFactory<PlacementChangeRequestFactory> */
     use HasFactory;
 
+    protected $connection = 'sqlsrv';
     protected $table = 'PLACEMENT_CHANGE_REQUEST';
 
     protected $primaryKey = 'request_id';

@@ -24,6 +24,7 @@ class Student extends Model
     /** @use HasFactory<StudentFactory> */
     use HasFactory;
 
+    protected $connection = 'sqlsrv';
     protected $table = 'STUDENT';
 
     protected $primaryKey = 'student_id';

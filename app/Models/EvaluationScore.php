@@ -18,6 +18,8 @@ class EvaluationScore extends Model
     /** @use HasFactory<EvaluationScoreFactory> */
     use HasFactory, UsesCompanySupervisorDatabase;
 
+
+    protected $connection = 'pgsql';
     protected $table = 'EVALUATION_SCORE';
 
     protected $primaryKey = 'score_id';

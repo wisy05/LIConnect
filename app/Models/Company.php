@@ -19,6 +19,7 @@ class Company extends Model
     /** @use HasFactory<CompanyFactory> */
     use HasFactory;
 
+    protected $connection = 'sqlsrv';
     protected $table = 'COMPANY';
 
     protected $primaryKey = 'company_id';

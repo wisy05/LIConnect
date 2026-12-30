@@ -18,6 +18,7 @@ class ProgressReport extends Model
     /** @use HasFactory<ProgressReportFactory> */
     use HasFactory;
 
+    protected $connection = 'sqlsrv';
     protected $table = 'PROGRESS_REPORT';
 
     protected $primaryKey = 'report_id';

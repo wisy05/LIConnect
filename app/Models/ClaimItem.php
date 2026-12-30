@@ -17,6 +17,7 @@ class ClaimItem extends Model
     /** @use HasFactory<ClaimItemFactory> */
     use HasFactory;
 
+    protected $connection = 'sqlsrv';
     protected $table = 'CLAIM_ITEM';
 
     protected $primaryKey = 'item_id';

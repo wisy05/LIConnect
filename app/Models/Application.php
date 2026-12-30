@@ -19,6 +19,7 @@ class Application extends Model
     /** @use HasFactory<ApplicationFactory> */
     use HasFactory;
 
+    protected $connection = 'sqlsrv';
     protected $table = 'APPLICATION';
 
     protected $primaryKey = 'application_id';
