@@ -32,11 +32,9 @@ class ProfileController extends Controller
             'department' => $lecturer->faculty ? Lookups::facultyName($lecturer->faculty) : 'Faculty supervisor',
             'phone' => $lecturer->phone_no,
             'office' => $lecturer->office,
-            'preferred_state' => $lecturer->preferred_state,
-            'assigned_state' => $lecturer->assigned_state,
             'email' => $user->email,
             'last_login' => 'Member since '.$user->created_at->format('d M Y'),
-        ], 'states' => Lookups::states()]);
+        ]]);
     }
 
     public function update(UpdateLecturerProfileRequest $request): RedirectResponse
@@ -45,7 +43,6 @@ class ProfileController extends Controller
             'full_name' => $request->validated('name'),
             'phone_no' => $request->validated('phone'),
             'office' => $request->validated('office'),
-            'preferred_state' => $request->validated('preferred_state'),
         ]);
 
         return back()->with('status', 'Profile updated.');

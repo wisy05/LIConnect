@@ -7,6 +7,7 @@ use App\Http\Controllers\Lecturer\LogbookController;
 use App\Http\Controllers\Lecturer\ProfileController;
 use App\Http\Controllers\Lecturer\ProgressReportController;
 use App\Http\Controllers\Lecturer\StudentController;
+use App\Http\Controllers\Lecturer\SupervisionStateController;
 use App\Http\Controllers\Lecturer\VisitController;
 use Illuminate\Support\Facades\Route;
 
@@ -26,6 +27,10 @@ Route::get('/', DashboardController::class)->name('dashboard');
 Route::get('profile', [ProfileController::class, 'edit'])->name('profile.edit');
 Route::put('profile', [ProfileController::class, 'update'])->name('profile.update');
 Route::put('profile/password', [ProfileController::class, 'updatePassword'])->name('profile.password');
+
+// Supervision state preferences (1st, 2nd and 3rd choice)
+Route::get('supervision-state', [SupervisionStateController::class, 'edit'])->name('supervision-state.edit');
+Route::put('supervision-state', [SupervisionStateController::class, 'update'])->name('supervision-state.update');
 
 // Supervised students
 Route::get('students', [StudentController::class, 'index'])->name('students.index');

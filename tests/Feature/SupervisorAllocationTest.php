@@ -187,16 +187,65 @@ class SupervisorAllocationTest extends TestCase
             ->assertDontSee('Mechanical Student');
     }
 
-    public function test_lecturer_can_choose_a_preferred_state(): void
+    public function test_second_choice_is_used_when_the_first_choice_state_is_full(): void
+    {
+        $first = FacultySupervisor::factory()->create(['full_name' => 'Dr. A', 'preferred_state' => 'Kuala Lumpur']);
+        $second = FacultySupervisor::factory()->create(['full_name' => 'Dr. B', 'preferred_state' => 'Kuala Lumpur', 'preferred_state_2' => 'Johor']);
+        $this->placementsIn('Kuala Lumpur', 2);
+        $this->placementsIn('Johor', 2);
+
+        $this->post(route('admin.assignments.auto'))->assertSessionHas('status');
+
+        $this->assertSame('Kuala Lumpur', $first->fresh()->assigned_state);
+        $this->assertSame('Johor', $second->fresh()->assigned_state);
+    }
+
+    public function test_every_first_choice_is_tried_before_anyones_second_choice(): void
+    {
+        $early = FacultySupervisor::factory()->create(['full_name' => 'Dr. A', 'preferred_state' => 'Penang', 'preferred_state_2' => 'Kuala Lumpur']);
+        $late = FacultySupervisor::factory()->create(['full_name' => 'Dr. B', 'preferred_state' => 'Kuala Lumpur']);
+        $this->placementsIn('Kuala Lumpur', 2);
+        $this->placementsIn('Johor', 2);
+
+        $this->post(route('admin.assignments.auto'))->assertSessionHas('status');
+
+        $this->assertSame('Kuala Lumpur', $late->fresh()->assigned_state);
+        $this->assertSame('Johor', $early->fresh()->assigned_state);
+    }
+
+    public function test_lecturer_ranks_three_supervision_states_on_their_own_page(): void
     {
         $lecturer = FacultySupervisor::factory()->create();
         $this->actingAs($lecturer->user);
 
-        $this->put(route('lecturer.profile.update'), ['name' => $lecturer->full_name, 'phone' => '06-270 1111', 'preferred_state' => 'Kuala Lumpur'])
-            ->assertSessionHasNoErrors();
-        $this->assertSame('Kuala Lumpur', $lecturer->fresh()->preferred_state);
+        $this->get(route('lecturer.supervision-state.edit'))->assertOk()->assertSee('1st choice')->assertSee('3rd choice');
 
-        $this->put(route('lecturer.profile.update'), ['name' => $lecturer->full_name, 'phone' => '06-270 1111', 'preferred_state' => 'Atlantis'])
-            ->assertSessionHasErrors('preferred_state');
+        $this->put(route('lecturer.supervision-state.update'), ['choice_1' => 'Johor', 'choice_2' => 'Melaka', 'choice_3' => 'Kuala Lumpur'])
+            ->assertRedirect(route('lecturer.supervision-state.edit'))
+            ->assertSessionHasNoErrors();
+
+        $lecturer->refresh();
+        $this->assertSame(['Johor', 'Melaka', 'Kuala Lumpur'], $lecturer->preferredStates());
+    }
+
+    public function test_supervision_state_choices_must_be_valid_distinct_and_in_order(): void
+    {
+        $lecturer = FacultySupervisor::factory()->create();
+        $this->actingAs($lecturer->user);
+
+        $this->put(route('lecturer.supervision-state.update'), ['choice_1' => 'Atlantis'])->assertSessionHasErrors('choice_1');
+        $this->put(route('lecturer.supervision-state.update'), ['choice_1' => 'Johor', 'choice_2' => 'Johor'])->assertSessionHasErrors('choice_2');
+        $this->put(route('lecturer.supervision-state.update'), ['choice_1' => 'Johor', 'choice_3' => 'Melaka'])->assertSessionHasErrors('choice_2');
+        $this->put(route('lecturer.supervision-state.update'), ['choice_2' => 'Melaka'])->assertSessionHasErrors('choice_1');
+
+        $this->assertSame([], $lecturer->fresh()->preferredStates());
+    }
+
+    public function test_profile_page_no_longer_has_the_state_choice(): void
+    {
+        $lecturer = FacultySupervisor::factory()->create();
+        $this->actingAs($lecturer->user);
+
+        $this->get(route('lecturer.profile.edit'))->assertOk()->assertDontSee('Preferred supervision state');
     }
 }

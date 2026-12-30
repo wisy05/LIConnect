@@ -15,10 +15,11 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 /**
  * Lecturer acting as faculty supervisor (ERD: FACULTY_SUPERVISOR).
  *
- * preferred_state is chosen by the lecturer; assigned_state is the state
+ * preferred_state, preferred_state_2 and preferred_state_3 are the lecturer's
+ * first, second and third choice of state; assigned_state is the state
  * (zone) the LI admin gave the lecturer for supervision.
  */
-#[Fillable(['user_id', 'full_name', 'faculty', 'phone_no', 'office', 'preferred_state', 'assigned_state'])]
+#[Fillable(['user_id', 'full_name', 'faculty', 'phone_no', 'office', 'preferred_state', 'preferred_state_2', 'preferred_state_3', 'assigned_state'])]
 class FacultySupervisor extends Model
 {
     /** @use HasFactory<FacultySupervisorFactory> */
@@ -62,6 +63,16 @@ class FacultySupervisor extends Model
     public function visits(): HasMany
     {
         return $this->hasMany(SupervisorVisit::class, 'lecturer_id', 'lecturer_id');
+    }
+
+    /**
+     * The lecturer's chosen states in order of preference (choice 1 first).
+     *
+     * @return list<string>
+     */
+    public function preferredStates(): array
+    {
+        return array_values(array_filter([$this->preferred_state, $this->preferred_state_2, $this->preferred_state_3]));
     }
 
     /**

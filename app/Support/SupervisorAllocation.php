@@ -14,7 +14,7 @@ use Illuminate\Database\Eloquent\Collection;
  * - every SVF supervises students placed in ONE state (their zone);
  * - students are shared equally: quota = ⌈current students ÷ SVF⌉, raised
  *   until every state can be covered by whole SVFs;
- * - an SVF's preferred state is honoured while that state still needs
+ * - an SVF's chosen states (1st, 2nd, then 3rd choice) are honoured while that state still needs
  *   SVFs; otherwise the SVF is given a state that is short of SVFs;
  * - spare SVFs (every state covered) join the state with the most students
  *   per SVF, so nobody is left idle and loads stay even.
@@ -170,14 +170,17 @@ class SupervisorAllocation
             $have[$zone] = ($have[$zone] ?? 0) + 1;
         }
 
-        // 1. Preferred state, while that state still needs SVFs.
-        foreach ($free as $index => $lecturer) {
-            $preferred = $lecturer->preferred_state;
+        // 1. Chosen states, while that state still needs SVFs: every SVF's
+        //    first choice is tried before anyone's second, then third choice.
+        foreach ([0, 1, 2] as $rank) {
+            foreach ($free as $index => $lecturer) {
+                $preferred = $lecturer->preferredStates()[$rank] ?? null;
 
-            if ($preferred !== null && ($needed[$preferred] ?? 0) > ($have[$preferred] ?? 0)) {
-                $zones[$lecturer->lecturer_id] = $preferred;
-                $have[$preferred]++;
-                unset($free[$index]);
+                if ($preferred !== null && ($needed[$preferred] ?? 0) > ($have[$preferred] ?? 0)) {
+                    $zones[$lecturer->lecturer_id] = $preferred;
+                    $have[$preferred]++;
+                    unset($free[$index]);
+                }
             }
         }
 

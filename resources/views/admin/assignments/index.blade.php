@@ -21,7 +21,7 @@
 
     <div class="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_360px]">
         <x-ui.card title="Students by state" subtitle="Current (pending and ongoing) placements of your faculty. Each faculty supervisor (SVF) supervises students in one state.">
-            <x-ui.table :headers="['State' => '', 'Students' => 'w-24', 'Assigned' => 'w-40', 'SVF needed' => 'w-28', 'SVF in state' => 'w-28', 'Prefer' => 'w-20']">
+            <x-ui.table :headers="['State' => '', 'Students' => 'w-24', 'Assigned' => 'w-40', 'SVF needed' => 'w-28', 'SVF in state' => 'w-28', 'Chosen by' => 'w-24']">
                 @forelse ($stateRows as $row)
                     <tr>
                         <td>
@@ -67,7 +67,7 @@
             </div>
             <div class="flex flex-col gap-2 rounded-md bg-subtle p-3 text-small text-fg-secondary">
                 <span class="font-semibold text-fg">Auto-allocate will</span>
-                <span>• give {{ $plan['zones'] }} SVF(s) a state – their preferred state while it still needs SVFs, otherwise a state that is short of SVFs (spare SVFs join the busiest state);</span>
+                <span>• give {{ $plan['zones'] }} SVF(s) a state – their 1st, then 2nd, then 3rd choice while that state still needs SVFs, otherwise a state that is short of SVFs (spare SVFs join the busiest state);</span>
                 <span>• assign {{ $plan['students'] }} student(s) to the least-loaded SVF of their state.</span>
                 @if ($plan['left'] > 0)
                     <span class="font-semibold text-danger">{{ $plan['left'] }} student(s) would still need a supervisor.</span>
@@ -169,7 +169,7 @@
                                 :tone="$lecturer['students'] > $quota ? 'danger' : ($lecturer['students'] === $quota ? 'success' : 'primary')"
                             />
                             <div class="flex flex-wrap items-center gap-2 text-small text-fg-secondary">
-                                <span>Prefers: <span class="font-medium text-fg">{{ $lecturer['preferred'] ?? '—' }}</span></span>
+                                <span>Choices: <span class="font-medium text-fg">{{ $lecturer['choices'] }}</span></span>
                                 <span>·</span>
                                 @if ($lecturer['can_change_zone'])
                                     <form method="POST" action="{{ route('admin.assignments.zone', $lecturer['id']) }}" class="flex items-center gap-2">

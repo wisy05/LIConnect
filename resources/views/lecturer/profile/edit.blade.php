@@ -43,14 +43,6 @@
                         <x-form.input name="phone" type="tel" label="Office phone" :value="$lecturer['phone']" required />
                         <x-form.input name="office" label="Office location" :value="$lecturer['office']" />
                         <x-form.input name="email" type="email" label="Email (login)" :value="$lecturer['email']" readonly disabled />
-                        <x-form.select
-                            name="preferred_state"
-                            label="Preferred supervision state"
-                            :options="['' => 'No preference'] + $states"
-                            :value="$lecturer['preferred_state']"
-                            hint="You supervise students placed in one state. The LI admin follows your preference while that state still needs supervisors."
-                        />
-                        <x-form.input name="assigned_state_display" label="Assigned supervision state" :value="$lecturer['assigned_state'] ?? 'Not assigned yet'" readonly disabled />
                     </div>
                 </x-ui.card>
             </form>

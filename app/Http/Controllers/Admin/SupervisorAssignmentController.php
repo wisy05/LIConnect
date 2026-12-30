@@ -44,7 +44,8 @@ class SupervisorAssignmentController extends Controller
         $lecturers = $allocation->lecturers->map(fn (FacultySupervisor $lecturer): array => [
             'id' => $lecturer->lecturer_id,
             'name' => $lecturer->full_name,
-            'preferred' => $lecturer->preferred_state,
+            'preferred' => $lecturer->preferredStates(),
+            'choices' => collect($lecturer->preferredStates())->map(fn (string $state, int $index): string => ($index + 1).'. '.$state)->implode(' · ') ?: '—',
             'zone' => $allocation->zoneOf($lecturer),
             'mixed' => $allocation->hasMixedStates($lecturer),
             'students' => $allocation->loadOf($lecturer),
@@ -82,7 +83,7 @@ class SupervisorAssignmentController extends Controller
                 'assigned' => $placements->filter(fn (Placement $placement): bool => $placement->state() === $stateName && $placement->lecturer_id !== null)->count(),
                 'needed' => $needed[$stateName],
                 'lecturers' => $lecturers->where('zone', $stateName)->count(),
-                'preferring' => $lecturers->where('preferred', $stateName)->count(),
+                'preferring' => $lecturers->filter(fn (array $lecturer): bool => in_array($stateName, $lecturer['preferred'], true))->count(),
             ])->values()->all(),
             'withoutState' => $allocation->withoutState()->count(),
             'unassignedCount' => $unassigned->count(),
@@ -113,7 +114,7 @@ class SupervisorAssignmentController extends Controller
     }
 
     /**
-     * "Auto-allocate": gives every SVF without a state a state (preferred
+     * "Auto-allocate": gives every SVF without a state a state (1st, 2nd, then 3rd choice
      * first, then where SVFs are short) and shares the unassigned students
      * of each state equally among that state's SVFs, up to the quota.
      */

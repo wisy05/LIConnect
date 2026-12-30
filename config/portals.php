@@ -68,6 +68,7 @@ return [
             ['label' => 'Change Requests', 'icon' => 'repeat', 'route' => 'lecturer.change-requests.index', 'active' => 'lecturer.change-requests.*'],
             ['label' => 'Supervision Visits', 'icon' => 'map-pin', 'route' => 'lecturer.visits.index', 'active' => 'lecturer.visits.*'],
             ['label' => 'Expense Claims', 'icon' => 'receipt', 'route' => 'lecturer.claims.index', 'active' => 'lecturer.claims.*'],
+            ['label' => 'Supervision State', 'icon' => 'clipboard', 'route' => 'lecturer.supervision-state.edit', 'active' => 'lecturer.supervision-state.*'],
             ['label' => 'My Profile', 'icon' => 'user', 'route' => 'lecturer.profile.edit', 'active' => 'lecturer.profile.*'],
         ],
     ],
