@@ -5,6 +5,8 @@ use App\Http\Controllers\Admin\ClaimPaymentController;
 use App\Http\Controllers\Admin\CompanyController;
 use App\Http\Controllers\Admin\CompanyRequestController;
 use App\Http\Controllers\Admin\DashboardController;
+use App\Http\Controllers\Admin\FacultySupervisorController;
+use App\Http\Controllers\Admin\InternController;
 use App\Http\Controllers\Admin\PlacementChangeController;
 use App\Http\Controllers\Admin\PlacementController;
 use App\Http\Controllers\Admin\ReportController;
@@ -23,6 +25,10 @@ use Illuminate\Support\Facades\Route;
 */
 
 Route::get('/', DashboardController::class)->name('dashboard');
+
+// Dashboard lists: faculty supervisors and current-session interns
+Route::get('supervisors', [FacultySupervisorController::class, 'index'])->name('supervisors.index');
+Route::get('interns', [InternController::class, 'index'])->name('interns.index');
 
 // User accounts
 Route::get('users', [UserController::class, 'index'])->name('users.index');

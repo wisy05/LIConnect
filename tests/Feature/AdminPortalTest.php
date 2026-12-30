@@ -14,6 +14,7 @@ use App\Models\ExpenseClaim;
 use App\Models\FacultySupervisor;
 use App\Models\Placement;
 use App\Models\PlacementChangeRequest;
+use App\Models\Student;
 use App\Models\User;
 use App\Support\ClaimPolicy;
 use Illuminate\Auth\Notifications\ResetPassword;
@@ -563,5 +564,54 @@ class AdminPortalTest extends TestCase
 
         $response->assertOk()->assertDownload('placement-summary.csv');
         $this->assertStringContainsString('BITS – Bachelor of Computer Science (Software Development) with Honours', $response->streamedContent());
+    }
+
+    public function test_dashboard_shows_supervisor_and_intern_cards_with_list_buttons(): void
+    {
+        $this->travelTo('2026-12-01');
+
+        $this->get(route('admin.dashboard'))
+            ->assertOk()
+            ->assertSee('Faculty supervisors (SVF)')
+            ->assertSee('Students interning · Session 2026/2027')
+            ->assertSee(route('admin.supervisors.index'))
+            ->assertSee(route('admin.interns.index'));
+    }
+
+    public function test_supervisor_list_shows_only_the_admins_faculty(): void
+    {
+        FacultySupervisor::factory()->create(['full_name' => 'Dr. Mechanical Only', 'faculty' => 'FTKM']);
+
+        $this->get(route('admin.supervisors.index'))
+            ->assertOk()
+            ->assertSee('Dr. Safiza Kamal')
+            ->assertDontSee('Dr. Mechanical Only');
+    }
+
+    public function test_intern_list_shows_approved_placements_of_the_current_session(): void
+    {
+        $this->travelTo('2026-12-01');
+
+        $intern = fn (string $name, string $programme, PlacementStatus $status, string $start, string $end) => Placement::factory()->create([
+            'student_id' => Student::factory()->create(['full_name' => $name, 'programme' => $programme])->student_id,
+            'placement_status' => $status,
+            'start_date' => $start,
+            'end_date' => $end,
+        ]);
+
+        $intern('Session Intern', 'BITS', PlacementStatus::Active, '2026-09-01', '2027-02-14');
+        $intern('Finished Intern', 'BITS', PlacementStatus::Completed, '2026-06-01', '2026-11-30');
+        $intern('Last Session Intern', 'BITS', PlacementStatus::Completed, '2025-03-01', '2025-08-01');
+        $intern('Waiting Intern', 'BITS', PlacementStatus::Pending, '2027-02-01', '2027-07-31');
+        $intern('Mechanical Intern', 'BMKV', PlacementStatus::Active, '2026-09-01', '2027-02-14');
+
+        $this->get(route('admin.interns.index'))
+            ->assertOk()
+            ->assertSee('Session 2026/2027')
+            ->assertSee('Session Intern')
+            ->assertSee('Finished Intern')
+            ->assertDontSee('Last Session Intern')
+            ->assertDontSee('Waiting Intern')
+            ->assertDontSee('Mechanical Intern');
     }
 }

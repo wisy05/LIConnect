@@ -2,16 +2,29 @@
     <x-ui.page-header
         :breadcrumbs="['Admin Console', 'Dashboard']"
         title="LI Coordination Overview"
-        description="Session 2026/2027 · Universiti Teknikal Malaysia Melaka"
+        :description="'Session '.$session.' · Universiti Teknikal Malaysia Melaka'"
     >
         <x-slot:actions>
             <x-ui.button variant="secondary" :href="route('admin.reports.index')">Generate Report</x-ui.button>
         </x-slot:actions>
     </x-ui.page-header>
 
-    <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+    <div class="grid grid-cols-1 gap-4 sm:grid-cols-3">
         @foreach ($stats as $stat)
             <x-ui.stat-card :icon="$stat['icon']" :label="$stat['label']" :value="$stat['value']" :hint="$stat['hint']" />
+        @endforeach
+    </div>
+
+    <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
+        @foreach ($lists as $card)
+            <x-ui.stat-card
+                :icon="$card['icon']"
+                :label="$card['label']"
+                :value="$card['value']"
+                :hint="$card['hint']"
+                :href="$card['href']"
+                :action="$card['action']"
+            />
         @endforeach
     </div>
 

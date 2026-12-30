@@ -12,9 +12,11 @@ use App\Models\ChangeApproval;
 use App\Models\Company;
 use App\Models\CompanyRequest;
 use App\Models\ExpenseClaim;
+use App\Models\FacultySupervisor;
 use App\Models\Placement;
 use App\Models\Student;
 use App\Models\UserNotification;
+use App\Support\AcademicSession;
 use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
@@ -77,9 +79,31 @@ class DashboardController extends Controller
             $byState[self::STATE_BARS[$placement->branch?->state] ?? 'Others']++;
         }
 
+        $session = AcademicSession::current();
+        $lecturers = FacultySupervisor::query()->inFaculty($faculty)->withCount('currentPlacements')->get();
+        $interns = InternController::inSession(Placement::query()->inFaculty($faculty), $session)->get(['student_id', 'placement_status']);
+
         return view('admin.dashboard.index', [
+            'session' => $session->label(),
+            'lists' => [
+                [
+                    'icon' => 'shield',
+                    'label' => 'Faculty supervisors (SVF)',
+                    'value' => number_format($lecturers->count()),
+                    'hint' => $lecturers->where('current_placements_count', '>', 0)->count().' supervising · '.$lecturers->whereNull('assigned_state')->count().' without a state',
+                    'href' => route('admin.supervisors.index'),
+                    'action' => 'View supervisors',
+                ],
+                [
+                    'icon' => 'briefcase',
+                    'label' => 'Students interning · Session '.$session->label(),
+                    'value' => number_format($interns->pluck('student_id')->unique()->count()),
+                    'hint' => $interns->where('placement_status', PlacementStatus::Active)->count().' ongoing · '.$interns->where('placement_status', PlacementStatus::Completed)->count().' completed · '.$pendingPlacements.' awaiting approval',
+                    'href' => route('admin.interns.index'),
+                    'action' => 'View interns',
+                ],
+            ],
             'stats' => [
-                ['icon' => 'users', 'label' => 'Students in LI', 'value' => number_format($totalStudents), 'hint' => $placed.' placed · '.($totalStudents - $placed).' not yet'],
                 ['icon' => 'building', 'label' => 'Registered companies', 'value' => number_format(Company::query()->where('approval_status', '!=', 'pending')->count()), 'hint' => trans_choice(':count new company request|:count new company requests', $pendingCompanyRequests)],
                 ['icon' => 'clipboard', 'label' => 'Pending approvals', 'value' => (string) ($pendingPlacements + $pendingChanges), 'hint' => 'Placements & changes'],
                 ['icon' => 'receipt', 'label' => 'Claims to review', 'value' => 'RM '.number_format((float) $pendingClaims->sum('claim_amount')), 'hint' => trans_choice(':count claim|:count claims', $pendingClaims->count())],
