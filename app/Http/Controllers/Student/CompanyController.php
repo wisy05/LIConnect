@@ -89,9 +89,10 @@ class CompanyController extends Controller
             'positions' => $company->positions()
                 ->with('branch')
                 ->whereIn('position_status', [PositionStatus::Open, PositionStatus::Closed])
-                ->orderBy('position_status', 'desc')
                 ->orderBy('position_id')
                 ->get()
+                ->sortBy(fn (InternshipPosition $position): int => $position->position_status === PositionStatus::Open ? 0 : 1)
+                ->values()
                 ->map(fn (InternshipPosition $position): array => [
                     'id' => $position->position_id,
                     'title' => $position->position_title,

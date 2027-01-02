@@ -2,8 +2,10 @@
 
 namespace Database\Seeders;
 
+use App\Support\CompanyDatabase;
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
+use RuntimeException;
 
 class DatabaseSeeder extends Seeder
 {
@@ -15,6 +17,10 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
+        if (CompanyDatabase::isExternal()) {
+            throw new RuntimeException('Empty COMPANY_MODULE_CONNECTION before seeding: demo data must not be written to a teammate\'s database.');
+        }
+
         $this->call([
             DemoAccountSeeder::class,
             UniversityStaffSeeder::class,

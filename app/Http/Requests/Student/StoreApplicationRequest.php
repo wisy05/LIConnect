@@ -4,6 +4,7 @@ namespace App\Http\Requests\Student;
 
 use App\Enums\PositionStatus;
 use App\Models\Application;
+use App\Models\InternshipPosition;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Database\Query\Builder as QueryBuilder;
 use Illuminate\Foundation\Http\FormRequest;
@@ -36,7 +37,7 @@ class StoreApplicationRequest extends FormRequest
         $studentId = $this->user()->student->student_id;
 
         return [
-            'position_id' => ['required', 'integer', Rule::exists('INTERNSHIP_POSITION', 'position_id')
+            'position_id' => ['required', 'integer', Rule::exists(InternshipPosition::class, 'position_id')
                 ->where('company_id', $this->route('company')->company_id)
                 ->where('position_status', PositionStatus::Open->value)
                 ->where(fn (QueryBuilder $query) => $query

@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\UsesCompanyDatabase;
 use Database\Factories\CompanyBranchFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -16,6 +17,8 @@ class CompanyBranch extends Model
 {
     /** @use HasFactory<CompanyBranchFactory> */
     use HasFactory;
+
+    use UsesCompanyDatabase;
 
     protected $table = 'COMPANY_BRANCH';
 

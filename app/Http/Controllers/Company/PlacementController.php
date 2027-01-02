@@ -13,7 +13,6 @@ use App\Models\Placement;
 use App\Models\User;
 use App\Models\UserNotification;
 use Illuminate\Contracts\View\View;
-use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -30,9 +29,8 @@ class PlacementController extends Controller
     {
         $company = $this->company($request);
 
-        $awaiting = Application::query()
+        $awaiting = $this->applicationsTo($company)
             ->where('application_status', ApplicationStatus::Accepted)
-            ->whereHas('position', fn (Builder $query) => $query->where('company_id', $company->company_id))
             ->whereDoesntHave('placement')
             ->with(['student.user', 'position.branch'])
             ->oldest('applied_date')

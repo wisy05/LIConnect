@@ -11,7 +11,6 @@ use App\Models\StudentDocument;
 use App\Models\UserNotification;
 use App\Support\Lookups;
 use Illuminate\Contracts\View\View;
-use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -29,8 +28,7 @@ class ApplicationController extends Controller
         $search = trim((string) $request->query('q'));
         $status = ApplicationStatus::tryFrom((string) $request->query('status'));
 
-        $all = Application::query()
-            ->whereHas('position', fn (Builder $query) => $query->where('company_id', $company->company_id))
+        $all = $this->applicationsTo($company)
             ->with(['student.user', 'position'])
             ->latest('applied_date')
             ->get();

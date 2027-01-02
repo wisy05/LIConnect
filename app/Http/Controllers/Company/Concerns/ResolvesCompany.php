@@ -6,6 +6,9 @@ use App\Models\Application;
 use App\Models\Company;
 use App\Models\CompanyBranch;
 use App\Models\CompanySupervisor;
+use App\Models\InternshipPosition;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\Request;
 
 /**
@@ -17,6 +20,34 @@ trait ResolvesCompany
     protected function company(Request $request): Company
     {
         return $request->user()->company ?? abort(403, 'No company is linked to this account.');
+    }
+
+    /**
+     * Applications to the company's positions. The ids are looked up first because
+     * the positions may live in another database than APPLICATION.
+     *
+     * @return Builder<Application>
+     */
+    protected function applicationsTo(Company $company): Builder
+    {
+        return Application::query()->whereIn('position_id', $company->positions()->pluck('position_id'));
+    }
+
+    /**
+     * Set applications_count on each position (withCount cannot cross databases).
+     *
+     * @param  Collection<int, InternshipPosition>  $positions
+     * @return Collection<int, InternshipPosition>
+     */
+    protected function withApplicationCounts(Collection $positions): Collection
+    {
+        $counts = Application::query()
+            ->whereIn('position_id', $positions->modelKeys())
+            ->selectRaw('position_id, COUNT(*) as total')
+            ->groupBy('position_id')
+            ->pluck('total', 'position_id');
+
+        return $positions->each(fn (InternshipPosition $position) => $position->setAttribute('applications_count', (int) ($counts[$position->position_id] ?? 0)));
     }
 
     /**

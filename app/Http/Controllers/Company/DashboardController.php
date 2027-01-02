@@ -26,10 +26,9 @@ class DashboardController extends Controller
     {
         $company = $this->company($request);
 
-        $openPositions = $company->positions()->acceptingApplications()->withCount('applications')->get();
+        $openPositions = $this->withApplicationCounts($company->positions()->acceptingApplications()->get());
         $closingSoon = $openPositions->filter(fn (InternshipPosition $position): bool => $position->application_deadline?->between(today(), today()->addDays(7)) ?? false);
-        $applications = Application::query()
-            ->whereHas('position', fn ($query) => $query->where('company_id', $company->company_id))
+        $applications = $this->applicationsTo($company)
             ->with(['student.user', 'position'])
             ->latest('applied_date')
             ->get();

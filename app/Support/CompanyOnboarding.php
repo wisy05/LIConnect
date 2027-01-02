@@ -10,7 +10,6 @@ use App\Models\Company;
 use App\Models\CompanyRequest;
 use App\Models\User;
 use App\Models\UserNotification;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Str;
 
@@ -26,7 +25,7 @@ class CompanyOnboarding
      */
     public static function register(array $details, array $branches = [], ?CompanyRequest $source = null, ?User $admin = null): Company
     {
-        $company = DB::transaction(function () use ($details, $branches, $source, $admin): Company {
+        $company = CompanyDatabase::transaction(function () use ($details, $branches, $source, $admin): Company {
             $hr = User::create([
                 'email' => mb_strtolower($details['hr_email']),
                 'password_hash' => Str::password(32),

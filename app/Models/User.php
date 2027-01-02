@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Enums\AccountStatus;
 use App\Enums\UserRole;
+use App\Models\Relations\AccountCompany;
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
@@ -76,11 +77,13 @@ class User extends Authenticatable
     }
 
     /**
-     * @return HasOne<Company, $this>
+     * The company this HR account manages.
      */
-    public function company(): HasOne
+    public function company(): AccountCompany
     {
-        return $this->hasOne(Company::class, 'user_id', 'user_id');
+        $company = $this->newRelatedInstance(Company::class);
+
+        return new AccountCompany($company->newQuery(), $this, $company->qualifyColumn('user_id'), 'user_id');
     }
 
     /**

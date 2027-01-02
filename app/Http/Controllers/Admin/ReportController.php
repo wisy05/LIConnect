@@ -10,6 +10,7 @@ use App\Enums\VisitMode;
 use App\Enums\VisitStatus;
 use App\Http\Controllers\Controller;
 use App\Models\Application;
+use App\Models\CompanyBranch;
 use App\Models\ExpenseClaim;
 use App\Models\Placement;
 use App\Models\Student;
@@ -106,7 +107,7 @@ class ReportController extends Controller
             ->when($request->query('programme'), fn (Builder $query, string $programme) => $query->where('programme', $programme))
             ->when($request->query('state'), fn (Builder $query, string $state) => $query->whereHas(
                 'placements',
-                fn (Builder $placements) => $placements->whereHas('branch', fn (Builder $branch) => $branch->where('state', $state)),
+                fn (Builder $placements) => $placements->whereIn('branch_id', CompanyBranch::query()->where('state', $state)->pluck('branch_id')),
             ))
             ->get();
     }
