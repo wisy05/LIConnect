@@ -2,8 +2,11 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\UsesCompanyDatabase;
+use App\Support\CompanyDatabase;
 use Database\Factories\CompanyFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -19,12 +22,35 @@ class Company extends Model
     /** @use HasFactory<CompanyFactory> */
     use HasFactory;
 
-    protected $connection = 'sqlsrv';
-    protected $table = 'COMPANY';
+    use UsesCompanyDatabase;
 
     protected $primaryKey = 'company_id';
 
     public $timestamps = false;
+
+    protected static function booted(): void
+    {
+        static::creating(function (Company $company): void {
+            if (CompanyDatabase::isExternal()) {
+                $company->user_id ??= null;
+                CompanyDatabase::ensurePlaceholderAccount($company->getAttributes()['user_id']);
+            }
+        });
+    }
+
+    /**
+     * USER_ACCOUNT.user_id of the HR account, translated from the stored value
+     * when the Company module lives in a teammate's database.
+     *
+     * @return Attribute<int|null, int|null>
+     */
+    protected function userId(): Attribute
+    {
+        return Attribute::make(
+            get: fn (int|string|null $value): ?int => CompanyDatabase::toUserId($value === null ? null : (int) $value),
+            set: fn (int|string|null $value): ?int => CompanyDatabase::toStoredAccountId($value === null ? null : (int) $value),
+        );
+    }
 
     /**
      * @return BelongsTo<User, $this>

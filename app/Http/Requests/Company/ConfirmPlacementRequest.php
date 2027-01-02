@@ -3,6 +3,7 @@
 namespace App\Http\Requests\Company;
 
 use App\Enums\ApplicationStatus;
+use App\Models\CompanyBranch;
 use App\Models\CompanySupervisor;
 use App\Models\Placement;
 use Illuminate\Contracts\Validation\ValidationRule;
@@ -27,7 +28,7 @@ class ConfirmPlacementRequest extends FormRequest
         $companyId = $this->user()->company->company_id;
 
         return [
-            'branch' => ['required', 'integer', Rule::exists('COMPANY_BRANCH', 'branch_id')->where('company_id', $companyId)->where('branch_status', 'active')],
+            'branch' => ['required', 'integer', Rule::exists(CompanyBranch::class, 'branch_id')->where('company_id', $companyId)->where('branch_status', 'active')],
             'start_date' => ['required', 'date'],
             'end_date' => ['required', 'date', 'after:start_date'],
             'supervisor' => ['required', 'integer', Rule::exists(CompanySupervisor::class, 'company_sv_id')->where('company_id', $companyId)],

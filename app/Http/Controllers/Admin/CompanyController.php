@@ -107,7 +107,7 @@ class CompanyController extends Controller
                 'hr_name' => $companyRequest->contact_person,
                 'hr_email' => $companyRequest->contact_email,
             ] : [],
-            'approvalStatuses' => StoreCompanyRequest::APPROVAL_STATUSES,
+            'approvalStatuses' => StoreCompanyRequest::approvalStatuses(),
             'branches' => [],
         ]);
     }

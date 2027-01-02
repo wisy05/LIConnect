@@ -24,16 +24,15 @@ class PositionController extends Controller
         $company = $this->company($request);
         $search = trim((string) $request->query('q'));
 
-        $positions = $company->positions()
+        $positions = $this->withApplicationCounts($company->positions()
             ->with('branch')
-            ->withCount('applications')
             ->when($search !== '', fn (Builder $query) => $query->where(fn (Builder $query) => $query
                 ->where('position_title', 'like', "%{$search}%")
                 ->orWhere('requirements', 'like', "%{$search}%")))
             ->when($request->query('branch'), fn (Builder $query, string $branch) => $query->where('branch_id', $branch))
             ->when(PositionStatus::tryFrom((string) $request->query('status')), fn (Builder $query, PositionStatus $status) => $query->where('position_status', $status))
             ->orderBy('position_id')
-            ->get();
+            ->get());
 
         return view('company.positions.index', [
             'positions' => $positions->map(fn (InternshipPosition $position): array => [

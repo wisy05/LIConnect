@@ -2,6 +2,8 @@
 
 namespace App\Http\Requests\Student;
 
+use App\Models\Company;
+use App\Models\InternshipPosition;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
@@ -27,8 +29,8 @@ class StoreApplicationLetterRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'company' => ['required', 'integer', Rule::exists('COMPANY', 'company_id')->where('approval_status', 'approved')],
-            'position' => ['required', 'integer', Rule::exists('INTERNSHIP_POSITION', 'position_id')->where('company_id', $this->integer('company'))],
+            'company' => ['required', 'integer', Rule::exists(Company::class, 'company_id')->where('approval_status', 'approved')],
+            'position' => ['required', 'integer', Rule::exists(InternshipPosition::class, 'position_id')->where('company_id', $this->integer('company'))],
             'addressee' => ['required', 'string', 'max:255'],
             'start_date' => ['required', 'date'],
             'end_date' => ['required', 'date', 'after:start_date'],

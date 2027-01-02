@@ -6,9 +6,11 @@ use App\Enums\RequestStatus;
 use App\Models\Company;
 use App\Models\CompanyRequest;
 use App\Models\User;
+use App\Support\CompanyDatabase;
 use App\Support\Lookups;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Support\Arr;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Validator;
 
@@ -23,6 +25,18 @@ class StoreCompanyRequest extends FormRequest
         'approved' => 'Approved (visible to students)',
         'hidden' => 'Approved (hidden from students)',
     ];
+
+    /**
+     * The teammate's database has no "hidden" status.
+     *
+     * @return array<string, string>
+     */
+    public static function approvalStatuses(): array
+    {
+        return CompanyDatabase::isExternal()
+            ? Arr::except(self::APPROVAL_STATUSES, 'hidden')
+            : self::APPROVAL_STATUSES;
+    }
 
     public function authorize(): bool
     {
@@ -48,10 +62,10 @@ class StoreCompanyRequest extends FormRequest
             'email' => ['required', 'email', 'max:150'],
             'phone' => ['required', 'string', 'max:20'],
             'website' => ['nullable', 'url', 'max:200'],
-            'approval_status' => ['required', Rule::in(array_keys(self::APPROVAL_STATUSES))],
+            'approval_status' => ['required', Rule::in(array_keys(self::approvalStatuses()))],
             'certificate' => ['nullable', 'file', 'mimes:pdf', 'max:5120'],
             'branches' => ['nullable', 'array'],
-            'branches.*.name' => ['required', 'string', 'max:150'],
+            'branches.*.name' => ['required', 'string', CompanyDatabase::isExternal() ? 'max:100' : 'max:150'],
             'branches.*.address' => ['nullable', 'string', 'max:255'],
             'hr_name' => ['required', 'string', 'max:100'],
             'hr_email' => ['required', 'email', 'max:150', Rule::unique(User::class, 'email')],

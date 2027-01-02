@@ -30,6 +30,7 @@ return [
     */
 
     'modules' => [
+        'company' => env('COMPANY_MODULE_CONNECTION') ?: null,
         'company_supervisor' => env('COMPANY_SUPERVISOR_CONNECTION') ?: null,
     ],
 
@@ -216,6 +217,25 @@ return [
             'prefix_indexes' => true,
             'search_path' => 'public',
             'sslmode' => 'prefer',
+        ],
+
+        // Company module on a teammate's MariaDB (over ZeroTier). Used only when
+        // COMPANY_MODULE_CONNECTION=company_module; "company" above is the Docker PostgreSQL.
+        'company_module' => [
+            'driver' => 'mariadb',
+            'host' => env('DB_COMPANY_MODULE_HOST', '127.0.0.1'),
+            'port' => env('DB_COMPANY_MODULE_PORT', '3307'),
+            'database' => env('DB_COMPANY_MODULE_DATABASE', 'liconnect'),
+            'username' => env('DB_COMPANY_MODULE_USERNAME', ''),
+            'password' => env('DB_COMPANY_MODULE_PASSWORD', ''),
+            'charset' => 'utf8mb4',
+            'collation' => 'utf8mb4_unicode_ci',
+            'prefix' => '',
+            'prefix_indexes' => true,
+            'strict' => true,
+            'engine' => null,
+            // Fail quickly when the teammate's computer is offline.
+            'options' => [PDO::ATTR_TIMEOUT => 5],
         ],
 
     ],

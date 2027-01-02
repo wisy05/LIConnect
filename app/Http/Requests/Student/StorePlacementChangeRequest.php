@@ -3,6 +3,8 @@
 namespace App\Http\Requests\Student;
 
 use App\Enums\RequestStatus;
+use App\Models\Company;
+use App\Models\CompanyBranch;
 use App\Models\PlacementChangeRequest;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
@@ -31,8 +33,8 @@ class StorePlacementChangeRequest extends FormRequest
     {
         return [
             'type' => ['required', Rule::in(array_keys(self::TYPES))],
-            'company' => ['required', 'integer', Rule::exists('COMPANY', 'company_id')->where('approval_status', 'approved')],
-            'branch' => ['required', 'integer', Rule::exists('COMPANY_BRANCH', 'branch_id')->where('company_id', $this->integer('company'))],
+            'company' => ['required', 'integer', Rule::exists(Company::class, 'company_id')->where('approval_status', 'approved')],
+            'branch' => ['required', 'integer', Rule::exists(CompanyBranch::class, 'branch_id')->where('company_id', $this->integer('company'))],
             'supervisor' => ['nullable', 'string', 'max:100'],
             'effective_date' => ['required', 'date', 'after:today'],
             'justification' => ['required', 'string', 'max:3000'],

@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Enums\PositionStatus;
+use App\Models\Concerns\UsesCompanyDatabase;
 use Database\Factories\InternshipPositionFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
@@ -21,7 +22,8 @@ class InternshipPosition extends Model
     /** @use HasFactory<InternshipPositionFactory> */
     use HasFactory;
 
-    protected $connection = 'sqlsrv';
+    use UsesCompanyDatabase;
+
     protected $table = 'INTERNSHIP_POSITION';
 
     protected $primaryKey = 'position_id';

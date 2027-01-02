@@ -18,8 +18,7 @@ class CompanySupervisor extends Model
 {
     /** @use HasFactory<CompanySupervisorFactory> */
     use HasFactory, UsesCompanySupervisorDatabase;
-
-    protected $connection = 'pgsql';
+    
     protected $table = 'COMPANY_SUPERVISOR';
 
     protected $primaryKey = 'company_sv_id';

@@ -20,7 +20,6 @@ class PerformanceEvaluation extends Model
     /** @use HasFactory<PerformanceEvaluationFactory> */
     use HasFactory, UsesCompanySupervisorDatabase;
 
-    protected $connection = 'pgsql';
     protected $table = 'PERFORMANCE_EVALUATION';
 
     protected $primaryKey = 'evaluation_id';
